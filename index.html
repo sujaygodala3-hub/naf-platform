@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[PROJECT NAME] | A self-checking microfluidic EV assay</title>
+<meta name="description" content="A low-cost, 3D printed device that runs a breast-duct extracellular vesicle assay by itself. An AI camera watches every step, and the device acts on what it sees. Research prototype, not a diagnosis.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E6B73">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection">
+<meta property="og:description" content="A 3D printed, self-checking EV assay. Sense, decide, act. Research prototype.">
+<script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div class="announce" id="announce">
+  <span class="dot"></span>Research prototype. No human samples have been tested. <a href="#safety">Read the safety notes →</a>
+  <button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
+</div>
+
+<div id="site-header"></div>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero2" id="top">
+    <div class="hero2-bg" aria-hidden="true"></div>
+    <div class="hero2-grid">
+      <div class="hero2-copy">
+        <a class="hero-chip rise" href="#team"><i></i>Open-source research · Sujay Godala and Varun Balam</a>
+        <h1 class="title rise" style="--d:.08s">A Microfluidic Electrochemical Platform for <span class="grad">Non-Invasive Early Breast Cancer Detection</span> via Nipple Aspirate Fluid Biomarker Profiling</h1>
+        <p class="rise" style="--d:.16s">A low-cost, 3D printed device that runs a breast-duct extracellular vesicle assay on its own. A small AI camera watches the chip, and the device only moves to the next step once it has seen the last one work.</p>
+        <div class="hero2-ctas rise" style="--d:.24s">
+          <a class="btn btn-primary" href="dashboard.html">Open the dashboard <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#how">How it works</a>
+          <a class="btn btn-gh" href="https://github.com/sujaygodala3-hub" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>GitHub</a>
+        </div>
+        <dl class="hero2-stats rise" style="--d:.32s">
+          <div><dt>Build cost</dt><dd data-build-cost>TBD</dd></div>
+          <div><dt>Printed parts</dt><dd>7</dd></div>
+          <div><dt>Open source</dt><dd>CAD + code</dd></div>
+          <div><dt>Physical AI</dt><dd>On device</dd></div>
+        </dl>
+      </div>
+
+      <figure class="cv-wrap rise" style="--d:.2s">
+        <div class="cv-lens">
+          <svg class="cv-svg" viewBox="0 0 520 520" role="img" aria-label="Illustration: a top-down camera view of the microfluidic chip, with a filled channel, a chamber of beads gathering into a pellet, and dashed detection boxes">
+            <defs>
+              <radialGradient id="chipG" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#F3F8F8"/><stop offset=".6" stop-color="#DCEBEC"/><stop offset="1" stop-color="#AFCDD0"/></radialGradient>
+              <linearGradient id="scanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".4"/></linearGradient>
+              <clipPath id="lensClip"><circle cx="260" cy="260" r="236"/></clipPath>
+            </defs>
+            <g clip-path="url(#lensClip)">
+              <rect width="520" height="520" fill="url(#chipG)"/>
+              <path class="chan" d="M70 150 H190 V110 H120 V70 H330 V150 H262 V230"/>
+              <path class="chan" d="M262 370 V430 H450"/>
+              <path class="chan-in" d="M70 150 H190 V110 H120 V70 H330 V150 H262 V230"/>
+              <circle class="chamber" cx="262" cy="300" r="72"/>
+              <g class="beads">
+                <circle class="bead" cx="226" cy="270" r="5"/><circle class="bead" cx="250" cy="258" r="5"/><circle class="bead" cx="282" cy="266" r="5"/><circle class="bead" cx="300" cy="290" r="5"/>
+                <circle class="bead" cx="236" cy="300" r="5"/><circle class="bead" cx="262" cy="288" r="5"/><circle class="bead" cx="288" cy="314" r="5"/><circle class="bead" cx="246" cy="330" r="5"/>
+                <circle class="bead" cx="272" cy="338" r="5"/><circle class="bead" cx="214" cy="306" r="5"/><circle class="bead" cx="306" cy="324" r="5"/><circle class="bead" cx="262" cy="312" r="5"/>
+              </g>
+              <rect class="elec" x="200" y="392" width="30" height="46" rx="4"/><rect class="elec" x="247" y="392" width="30" height="46" rx="4"/><rect class="elec" x="294" y="392" width="30" height="46" rx="4"/>
+              <rect class="box" x="178" y="216" width="168" height="168" rx="12"/>
+              <rect class="lbl-bg" x="250" y="186" width="156" height="24" rx="6"/><text class="lbl" x="260" y="203">beads · pelleted 0.93</text>
+              <rect class="box" x="48" y="122" width="76" height="56" rx="10"/>
+              <rect class="lbl-bg" x="40" y="186" width="118" height="24" rx="6"/><text class="lbl" x="50" y="203">no bubble 0.98</text>
+              <g class="cv-scan"><rect x="0" y="-60" width="520" height="60" fill="url(#scanG)"/></g>
+            </g>
+            <circle cx="260" cy="260" r="236" fill="none" stroke="#052A2F" stroke-opacity=".25" stroke-width="2"/>
+          </svg>
+          <div class="cv-ring" aria-hidden="true"></div>
+        </div>
+        <div class="cv-tag cv-t1" aria-hidden="true"><b>37.0 °C</b><span>Held by the heater</span></div>
+        <div class="cv-tag cv-t2" aria-hidden="true"><b>Pellet confirmed</b><span>Camera check passed</span></div>
+        <div class="cv-tag cv-t3" aria-hidden="true"><b>Next: wash 1</b><span>Moves on only when it sees it</span></div>
+        <figcaption>Illustration of the camera’s view. Not real data.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>3D printed body</span><span>Magnetic bead capture</span><span>Enzyme-labeled sandwich assay</span><span>Electrochemical readout</span><span>AI camera on the chip</span><span>Flags runs it can’t trust</span>
+      <span>3D printed body</span><span>Magnetic bead capture</span><span>Enzyme-labeled sandwich assay</span><span>Electrochemical readout</span><span>AI camera on the chip</span><span>Flags runs it can’t trust</span>
+    </div>
+  </div>
+
+  <!-- 01 IN ACTION -->
+  <section class="action" id="action">
+    <div class="wrap">
+      <div class="action-head">
+        <div>
+          <p class="eyebrow rv"><span class="n">01</span>See it in action</p>
+          <h2 class="rv">Printed, assembled,<br>on the bench.</h2>
+        </div>
+        <p class="rv">The whole device fits in a printed box. A deck on top holds the cartridge, a magnet drive slides underneath it, and the camera looks down from its arm.</p>
+      </div>
+      <div class="action-grid">
+        <figure class="media rv" data-file="preview.png" style="--ar:16/10">
+          <div class="frame" data-file="preview.png"><img src="images/preview.png" alt="Render of the assembled device: the printed box with the top deck and cartridge pocket, the camera post and arm with the camera and LED ring over the chip, and the magnet sled on its rails driven by a small stepper motor" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+          <figcaption><b>The assembled device</b><span>The full build, with the magnet drive that moves beads under the chip.</span></figcaption>
+        </figure>
+        <figure class="media rv" data-file="how_it_connects.png" style="--ar:16/10">
+          <div class="frame" data-file="how_it_connects.png"><img src="images/how_it_connects.png" alt="Inside view of the device showing how the ESP32, stepper motor, heater, temperature sensor, potentiostat and camera connect inside the printed box" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+          <figcaption><b>How it connects</b><span>Inside the box: the electronics that run the protocol and read the chip.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 WHY IT MATTERS -->
+  <section class="impact" id="why">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">02</span>Why it matters</p>
+      <h2 class="rv">Found early, breast cancer is one of the most survivable cancers. Found late, it is not.</h2>
+      <div class="impact-grid">
+        <div class="impact-stat rv"><b data-count="2.3" data-dec="1">2.3</b><small>million</small><p>women were diagnosed with breast cancer worldwide in 2022.</p><a href="https://www.who.int/news-room/fact-sheets/detail/breast-cancer" target="_blank" rel="noopener">WHO fact sheet ↗</a></div>
+        <div class="impact-stat rv"><b data-count="99" data-dec="0" data-pre="&gt;">&gt;99</b><small>% five-year survival</small><p>when it is found while still only in the breast.</p><a href="https://www.cancer.org/cancer/types/breast-cancer/understanding-a-breast-cancer-diagnosis/breast-cancer-survival-rates.html" target="_blank" rel="noopener">American Cancer Society ↗</a></div>
+        <div class="impact-stat rv"><b data-count="32" data-dec="0">32</b><small>% five-year survival</small><p>once it has spread to distant parts of the body.</p><a href="https://www.cancer.org/cancer/types/breast-cancer/understanding-a-breast-cancer-diagnosis/breast-cancer-survival-rates.html" target="_blank" rel="noopener">American Cancer Society ↗</a></div>
+        <div class="impact-stat accent rv"><b>~½</b><small>of women over 40</small><p>have dense breast tissue, which can make a mammogram harder to read.</p><a href="https://www.fda.gov/consumers/womens-health-topics/understanding-breast-density" target="_blank" rel="noopener">U.S. FDA ↗</a></div>
+      </div>
+      <p class="impact-note rv">Nipple aspirate fluid comes straight from the breast ducts, where most breast cancers begin, and it can be collected without a needle. We are building a cheap, careful way to measure what is in it. This device does not detect or rule out cancer. It is a research tool for studying markers that might, one day, help.</p>
+    </div>
+  </section>
+
+  <!-- 03 HOW IT WORKS (scroll or tap through the layers) -->
+  <section class="stack-sec" id="how" style="height:calc(100vh + 4 * 70vh)">
+    <div class="stack-sticky">
+      <div class="stack-copy">
+        <div class="intro">
+          <p class="eyebrow"><span class="n">03</span>How it works</p>
+          <h2>Four layers, camera to circuit board</h2>
+          <p>The camera sits on top and the electronics sit at the bottom. Scroll, or tap any layer, to see what it does.</p>
+        </div>
+        <div class="detail" aria-live="polite">
+          <div class="swap">
+            <div class="num" id="dNum">01</div>
+            <h3 id="dTitle"></h3>
+            <p id="dText"></p>
+            <span class="ph-tag" id="dTag" hidden>In progress</span>
+          </div>
+          <div class="progress" id="progress"></div>
+        </div>
+      </div>
+
+      <div class="stack" id="stack">
+        <button type="button" class="layer" style="z-index:4;--f:#FFFFFF;--s:#C9D7D9;--t:#EEF4F4;--c:#0F1A1C"
+          data-title="AI camera" data-tag="1" data-text="An OpenMV camera and an LED ring sit on a printed post and arm, looking straight down at the chip. The vision model runs on the camera itself and reports three things: bubbles, where the fluid is, and whether the beads have pelleted.">
+          <span class="top"></span><span class="side"></span>
+          <span class="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H8l1.5-2h5L16 6h2.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>AI camera</span>
+        </button>
+        <button type="button" class="layer" style="z-index:3;--f:#D3E9EA;--s:#A5C8CB;--t:#D3E9EA;--c:#0F1A1C"
+          data-title="Deck and cartridge" data-text="The top deck has a pocket that holds the microfluidic cartridge in exactly the same spot every run. A heater and a temperature sensor keep the chip at 37 °C, and the chip’s electrodes connect to the potentiostat for the reading.">
+          <span class="top"></span><span class="side"></span>
+          <span class="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h3c1 0 1-2 2-2s1 4 2 4 1-2 2-2h1"/></svg>Deck and cartridge</span>
+        </button>
+        <button type="button" class="layer" style="z-index:2;--f:#3E9AA2;--s:#2A7A81;--t:#3E9AA2;--c:#FFFFFF"
+          data-title="Magnet sled" data-text="A magnet rides in a printed sled that slides along rails in the rail block. A small stepper motor turns a pinion against a rack on the sled, moving the magnet under the chip to pull the beads into a pellet, then away so they can spread out again.">
+          <span class="top"></span><span class="side"></span>
+          <span class="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/><path d="M6 8h4M14 8h4"/></svg>Magnet sled</span>
+        </button>
+        <button type="button" class="layer" style="z-index:1;--f:#0B4F56;--s:#07363B;--t:#0B4F56;--c:#FFFFFF"
+          data-title="Electronics" data-text="The printed tray holds the ESP32, the stepper driver, the heater control and the potentiostat. The ESP32 runs the protocol, listens to the camera and decides what happens next.">
+          <span class="top"></span><span class="side"></span>
+          <span class="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Electronics</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="exploded" aria-label="Exploded view">
+    <div class="wrap">
+      <figure class="media rv" data-file="what_goes_where.png" style="--ar:16/9">
+        <div class="frame" data-file="what_goes_where.png"><img src="images/what_goes_where.png" alt="Exploded view of the device: camera arm and camera post at the top, the top deck with the cartridge pocket, the magnet sled with rack, pinion and rail block, and the electronics tray at the bottom" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+        <figcaption><b>What goes where</b><span>The same four layers, pulled apart.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 04 PHYSICAL AI LOOP -->
+  <section class="loop" id="loop">
+    <div class="wrap">
+      <div class="loop-head">
+        <div>
+          <p class="eyebrow rv"><span class="n">04</span>The physical AI loop</p>
+          <h2 class="rv">Sense. Decide. Act.<br>Then check again.</h2>
+        </div>
+        <p class="rv">An assay has a lot of small steps, and one bubble or one loose pellet can spoil the whole run. So the device looks at every step before it trusts it.</p>
+      </div>
+
+      <div class="sda" id="sda">
+        <article class="rv" tabindex="0">
+          <div class="k">01</div>
+          <h3>Sense</h3>
+          <p>The camera looks at the chip and answers three questions, each with a confidence score.</p>
+          <ul><li>Is there a bubble?</li><li>Is the channel filled or empty?</li><li>Are the beads spread out or pelleted?</li></ul>
+          <div class="msg">{"bubble": 0.02, "beads": "pelleted",
+ "fluid": "filled", "conf": 0.93}</div>
+        </article>
+        <article class="rv" tabindex="0">
+          <div class="k">02</div>
+          <h3>Decide</h3>
+          <p>The ESP32 knows what each step should look like when it is done, and compares that to what the camera reported.</p>
+          <ul><li>Does it match, with enough confidence?</li><li>Is the chip holding 37 °C?</li><li>How many tries has this step had?</li></ul>
+          <div class="msg">step: pellet
+need: beads == pelleted  ✓</div>
+        </article>
+        <article class="rv" tabindex="0">
+          <div class="k">03</div>
+          <h3>Act</h3>
+          <p>Then it does something physical: moves the magnet sled, adjusts the heater, starts the potentiostat, or repeats the step.</p>
+          <ul><li>Passed: go to the next step</li><li>Failed: try the step again</li><li>Keeps failing: stop and flag the run</li></ul>
+          <div class="msg">next → wash_1</div>
+        </article>
+      </div>
+
+      <div class="protocol">
+        <h3 class="rv">The protocol, and what the camera has to see</h3>
+        <p class="rv">The ESP32 runs these steps in order. Each one has a check, and it only moves on when the check passes.</p>
+        <ol class="gates">
+          <li class="rv"><b>Prime</b><span>Channel filled, no bubble</span></li>
+          <li class="rv"><b>Load</b><span>Sample reaches the chamber</span></li>
+          <li class="rv"><b>Capture</b><span>Held at 37 °C while beads bind EVs</span></li>
+          <li class="rv"><b>Pellet</b><span>Beads pulled into a pellet</span></li>
+          <li class="rv"><b>Wash ×3</b><span>Pellet stays put, fresh buffer in</span></li>
+          <li class="rv"><b>Enzyme label</b><span>Chamber filled, no bubble</span></li>
+          <li class="rv"><b>Wash</b><span>Beads pelleted again</span></li>
+          <li class="rv"><b>Substrate</b><span>Chamber filled, no bubble</span></li>
+          <li class="rv"><b>Measure</b><span>Signal model accepts the curve</span></li>
+          <li class="rv"><b>Done</b><span>Reading, quality flag and confidence</span></li>
+        </ol>
+        <p class="fail-rule rv"><b>When a step keeps failing,</b> the device stops and marks the run unreliable. A run it can’t trust gives no number at all, instead of a wrong one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 THE AI, MEASURED HONESTLY -->
+  <section class="ai" id="ai" data-header="dark">
+    <div class="wrap">
+      <div class="ai-head">
+        <p class="eyebrow rv"><span class="n">05</span>The AI, measured honestly</p>
+        <h2 class="rv">Two small models.<br>No scores yet.</h2>
+        <p class="rv">We will only post numbers we have measured on data the models never saw during training. Until then, every score below stays blank.</p>
+      </div>
+      <div class="models">
+        <article class="model rv">
+          <div class="tag">Model 1 · On the camera</div>
+          <h3>Vision model</h3>
+          <p>Trained in Edge Impulse on photos of our own chip, under our own LED ring. It runs on the OpenMV camera and sends its answers to the ESP32.</p>
+          <div class="classes"><span>Bubble / no bubble</span><span>Beads spread / pelleted</span><span>Channel filled / empty</span></div>
+          <dl>
+            <div><dt>Accuracy on held-out photos</dt><dd>—<small>Not measured yet</small></dd></div>
+            <div><dt>Photos in the training set</dt><dd>—<small>Collecting</small></dd></div>
+          </dl>
+        </article>
+        <article class="model rv">
+          <div class="tag">Model 2 · On the signal</div>
+          <h3>Signal model</h3>
+          <p>Checks each potentiostat curve for noise or electrode fouling before it counts. Curves that pass are turned into a reading with a calibration curve.</p>
+          <div class="classes"><span>Clean curve</span><span>Noisy</span><span>Fouled electrode</span><span>Calibration</span></div>
+          <dl>
+            <div><dt>Bad curves caught</dt><dd>—<small>Not measured yet</small></dd></div>
+            <div><dt>Calibration fit</dt><dd>—<small>Needs reference EVs</small></dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="ai-note rv" style="max-width:760px">These are the numbers we plan to report. A dash means we don’t have it yet.</p>
+    </div>
+  </section>
+
+  <!-- 06 THE BUILD -->
+  <section class="build" id="build">
+    <div class="wrap">
+      <div class="build-grid">
+        <div>
+          <p class="eyebrow rv"><span class="n">06</span>The build</p>
+          <h2 class="rv">Seven printed parts and a short shopping list</h2>
+          <p class="lead rv">A printed box, a camera, a small motor, a heater and a potentiostat. No lab robot and no clean room.</p>
+          <div class="cost rv">
+            <div class="label">Total build cost</div>
+            <div class="big" data-build-cost>TBD</div>
+            <div class="note">We’ll post the total once every part has a receipt. Not counting the 3D printer, computer or assay reagents.</div>
+          </div>
+        </div>
+        <div class="rv">
+          <table class="parts" id="partsTable"><caption class="sr-only">Device parts</caption></table>
+          <p class="credit dl-inline" data-print-files="inline"></p>
+          <p class="credit">The .gcode files are sliced for an Elegoo Neptune 4 Pro with PLA. For other printers, slice the .stl yourself.</p>
+          <a class="link-arrow" href="build.html" style="margin-top:26px">Read the full build guide <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <figure class="media rv" data-file="assembly_steps.png" style="--ar:16/9;margin-top:80px">
+        <div class="frame" data-file="assembly_steps.png"><img src="images/assembly_steps.png" alt="Six numbered panels showing the device being assembled, from the empty printed tray to the finished build with the camera on its arm" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+        <figcaption><b>Six steps to build it</b><span>The full walkthrough is in the build guide.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 07 RESULTS: scroll-driven journey (edit JOURNEY at the bottom) -->
+  <section class="journey" id="results">
+    <div class="journey-sticky">
+      <div class="j-left">
+        <p class="eyebrow"><span class="n">07</span>Results</p>
+        <h2>Real data only</h2>
+        <p class="j-lead">Scroll through each stage. Anything not marked complete is a goal, not a result, and it has no numbers until we measure them.</p>
+        <ol class="j-rail" id="jRail"><i class="j-fill" id="jFill"></i></ol>
+      </div>
+      <div class="j-card" id="jCard" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 08 SAFETY -->
+  <section class="safety" id="safety" data-header="dark">
+    <div class="wrap">
+      <p class="eyebrow"><span class="n">08</span>Safety and limits</p>
+      <blockquote class="rv">This is a research prototype. It is not a medical device, and nothing it measures is a diagnosis.</blockquote>
+      <div class="safety-grid four">
+        <div class="rv"><b>No human samples</b><p>We have not tested any human samples. All testing uses reference EVs and spiked buffer.</p></div>
+        <div class="rv"><b>Approval comes first</b><p>Any work with human samples would need IRB and SRC approval before it starts.</p></div>
+        <div class="rv"><b>Not a diagnosis</b><p>A reading is a lab measurement for research. It can’t tell anyone whether they have cancer.</p></div>
+        <div class="rv"><b>Bad runs say so</b><p>When a step can’t be confirmed, the run is flagged unreliable instead of giving a number.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 TEAM -->
+  <section class="team" id="team">
+    <div class="wrap">
+      <div class="team-head">
+        <div>
+          <p class="eyebrow rv"><span class="n">09</span>Who we are</p>
+          <h2 class="rv">The founders</h2>
+        </div>
+        <p class="rv">Two students building a lab assay that checks its own work, from the printed parts to the firmware to this website.</p>
+      </div>
+      <div class="people two">
+        <article class="person rv"><div class="pic"><span class="ini" aria-hidden="true">SG</span></div><h3>Sujay Godala</h3><div class="r">Co-founder</div></article>
+        <article class="person rv"><div class="pic"><span class="ini" aria-hidden="true">VB</span></div><h3>Varun Balam</h3><div class="r">Co-founder</div></article>
+      </div>
+
+      <!-- ADVISORS: fill in and uncomment only after each advisor has given permission to be named.
+      <div class="team-head" style="margin:90px 0 40px">
+        <div>
+          <p class="eyebrow">Advisors</p>
+          <h2>With guidance from</h2>
+        </div>
+      </div>
+      <div class="people two">
+        <article class="person"><div class="pic"><span class="ini" aria-hidden="true">AA</span></div><h3>[Advisor name]</h3><div class="r">[Title · Institution]</div></article>
+        <article class="person"><div class="pic"><span class="ini" aria-hidden="true">BB</span></div><h3>[Advisor name]</h3><div class="r">[Title · Institution]</div></article>
+      </div>
+      -->
+    </div>
+  </section>
+
+  <!-- 10 OPEN SOURCE -->
+  <section class="oss" id="code" data-header="dark">
+    <div class="wrap oss-grid">
+      <div>
+        <p class="eyebrow rv"><span class="n">10</span>Open source</p>
+        <h2 class="rv">Every part and every line, in the open.</h2>
+        <p class="rv">The print files, the parts list, the dashboard and this website all live in one public repository. Print it, wire it, run it, and tell us what breaks.</p>
+        <a class="btn btn-light rv" href="https://github.com/sujaygodala3-hub" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg>View on GitHub <span aria-hidden="true">→</span></a>
+      </div>
+      <a class="repo rv" href="https://github.com/sujaygodala3-hub" target="_blank" rel="noopener" aria-label="Open the repository on GitHub">
+        <div class="repo-top"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>sujaygodala3-hub / <b>[repo]</b></span><em>Public</em></div>
+        <ul>
+          <li><code>index.html · build.html</code><span>Project page and build guide</span></li>
+          <li><code>dashboard.html</code><span>Live device dashboard over USB</span></li>
+          <li><code>parts.js</code><span>One parts list for the whole site</span></li>
+          <li><code>print_files/</code><span>Seven parts, .stl and .gcode</span></li>
+          <li><code>images/</code><span>Renders and the wiring diagram</span></li>
+        </ul>
+        <div class="repo-foot"><span><i class="repo-lang html"></i>HTML/CSS</span><span><i class="repo-lang js"></i>JavaScript</span></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 11 CTA -->
+  <section class="cta" id="contact">
+    <div class="cta-copy">
+      <p class="eyebrow rv"><span class="n">11</span>Get in touch</p>
+      <h2 class="rv">Help us make<br>it trustworthy.</h2>
+      <p class="rv">Researchers, engineers, teachers and anyone curious about microfluidics or extracellular vesicles: we would love your questions and your criticism.</p>
+      <div class="cta-actions rv">
+        <a class="btn btn-primary" href="mailto:sujaygodala3@gmail.com">Email the team</a>
+        <a class="link-arrow" href="https://github.com/sujaygodala3-hub" target="_blank" rel="noopener">View on GitHub <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <figure class="cta-art" aria-hidden="true">
+      <svg viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
+        <path class="c-chan" d="M-20 120 H220 V60 H420 V200 H160 V320 H460 V440 H260 V620"/>
+        <path class="c-flow" d="M-20 120 H220 V60 H420 V200 H160 V320 H460 V440 H260 V620"/>
+        <circle cx="460" cy="320" r="54" fill="rgba(169,227,230,.12)" stroke="rgba(169,227,230,.35)" stroke-width="2"/>
+      </svg>
+      <figcaption><span class="cap-chip"><i></i>Every run starts with one drop</span></figcaption>
+    </figure>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="parts.js"></script>
+<script src="site.js"></script>
+<script>
+(() => {
+  const calm = window.Site.calm;
+  const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* parts table */
+  document.getElementById('partsTable').insertAdjacentHTML('beforeend', '<tbody>' + Parts.DEVICE.map((p, i) =>
+    `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td class="what"><b>${esc(p.name)}</b><span>${esc(p.note)}</span></td><td class="price">${p.price == null ? 'TBD' : '$' + p.price}</td></tr>`).join('') + '</tbody>');
+
+  /* stack: scroll-driven layer selection */
+  const sec = document.querySelector('.stack-sec');
+  const layers = [...document.querySelectorAll('.layer')];
+  const N = layers.length;
+  const dNum = document.getElementById('dNum'), dTitle = document.getElementById('dTitle'), dText = document.getElementById('dText'), dTag = document.getElementById('dTag');
+  const swap = document.querySelector('.detail .swap'), prog = document.getElementById('progress');
+  layers.forEach(() => prog.appendChild(document.createElement('i')));
+  let cur = -2;
+  function setActive(i) {
+    if (i === cur) return;
+    cur = i;
+    sec.classList.toggle('has-active', i >= 0);
+    layers.forEach((l, j) => { l.classList.toggle('active', j === i); l.setAttribute('aria-pressed', j === i); });
+    [...prog.children].forEach((p, j) => p.classList.toggle('on', j === i));
+    if (i < 0) return;
+    const L = layers[i];
+    const fill = () => {
+      dNum.textContent = String(i + 1).padStart(2, '0');
+      dTitle.textContent = L.dataset.title;
+      dText.textContent = L.dataset.text;
+      dTag.hidden = !L.dataset.tag;
+      swap.style.opacity = 1;
+    };
+    if (calm()) return fill();
+    swap.style.opacity = 0;
+    setTimeout(fill, 160);
+  }
+  const stackSpan = () => sec.offsetHeight - innerHeight;
+  function stackScroll() {
+    const r = sec.getBoundingClientRect();
+    const p = Math.min(Math.max(-r.top / stackSpan(), 0), 0.9999);
+    setActive(Math.floor(p * (N + 1)) - 1);
+  }
+  layers.forEach((l, i) => l.addEventListener('click', () => {
+    const top = sec.getBoundingClientRect().top + scrollY + stackSpan() * ((i + 1.5) / (N + 1));
+    scrollTo({ top, behavior: calm() ? 'auto' : 'smooth' });
+    setActive(i);
+  }));
+
+  /* sense, decide, act: highlight each card in turn */
+  const cards = [...document.querySelectorAll('#sda article')];
+  let ci = 0, ct, paused = false;
+  const showCard = i => cards.forEach((c, j) => c.classList.toggle('on', j === i));
+  const tick = () => { if (!paused && !calm()) { ci = (ci + 1) % cards.length; showCard(ci); } ct = setTimeout(tick, 2400); };
+  cards.forEach((c, i) => {
+    const hold = () => { paused = true; ci = i; showCard(i); };
+    c.addEventListener('mouseenter', hold); c.addEventListener('focus', hold);
+    c.addEventListener('mouseleave', () => { paused = false; }); c.addEventListener('blur', () => { paused = false; });
+  });
+  showCard(0); ct = setTimeout(tick, 2400);
+
+  /* results journey: edit this as results come in.
+     status: 'done' (Complete) | 'next' (Up next) | 'goal' (Goal).
+     Anything not 'done' must have goals: true, so it can never be read as a result. */
+  const JOURNEY = [
+    { title: 'Hardware printed and assembled', status: 'done',
+      text: 'All seven parts printed in PLA and put together: tray, deck, rail block, magnet sled, pinion, camera post and camera arm.',
+      stats: [['Printed parts', '7'], ['Material', 'PLA'], ['Printer', 'Neptune 4 Pro']] },
+    { title: 'Electronics wired', status: 'next', goals: true,
+      text: 'Wire the ESP32 to the stepper, heater, temperature sensor, camera and potentiostat, and run the protocol with no fluid in the chip.',
+      stats: [['', 'Hold the chip at 37 °C'], ['', 'Sled moves on command'], ['', 'Camera messages reach the ESP32']] },
+    { title: 'Camera model trained', status: 'goal', goals: true,
+      text: 'Train the vision model in Edge Impulse on photos of our own chip, then test it on photos it has never seen.',
+      stats: [['', 'Bubble, beads and fluid classes'], ['', 'Test on held-out photos'], ['', 'Post the real accuracy']] },
+    { title: 'First assay on reference EVs', status: 'goal', goals: true,
+      text: 'Run the full protocol, start to finish, on reference EVs at normal volume, with the camera checking every step.',
+      stats: [['', 'Complete runs, start to finish'], ['', 'Signal above a blank'], ['', 'Repeatable from run to run']] },
+    { title: 'NAF-volume tests', status: 'goal', goals: true,
+      text: 'Scale the same assay down to nipple aspirate fluid volumes, still using only reference EVs and spiked buffer.',
+      stats: [['', 'Microliter volumes'], ['', 'Spiked buffer only'], ['', 'Compare to normal volume']] },
+  ];
+  const STATUS = { done: 'Complete', next: 'Up next', goal: 'Goal' };
+  const jSec = document.querySelector('.journey'), jRail = document.getElementById('jRail'),
+        jCard = document.getElementById('jCard'), jFill = document.getElementById('jFill');
+  const JN = JOURNEY.length;
+  jSec.style.height = `calc(100vh + ${JN - 1} * 60vh)`;
+  JOURNEY.forEach((st, i) => {
+    const li = document.createElement('li');
+    li.className = st.status;
+    li.innerHTML = `<button type="button" aria-label="Stage ${i + 1}: ${esc(st.title)}, ${STATUS[st.status]}"><i class="mk"></i><span class="t"><small>${String(i + 1).padStart(2, '0')}</small>${esc(st.title)}</span></button>`;
+    li.querySelector('button').onclick = () => {
+      const span = jSec.offsetHeight - innerHeight;
+      scrollTo({ top: jSec.getBoundingClientRect().top + scrollY + span * ((i + .5) / JN), behavior: calm() ? 'auto' : 'smooth' });
+      showStage(i);
+    };
+    jRail.appendChild(li);
+  });
+  let jCur = -1;
+  function showStage(i) {
+    if (i === jCur) return;
+    jCur = i;
+    const st = JOURNEY[i];
+    [...jRail.querySelectorAll('li')].forEach((li, j) => li.classList.toggle('active', j === i));
+    jFill.style.height = JN > 1 ? `calc((100% - 28px) * ${i / (JN - 1)})` : 0;
+    jCard.classList.remove('show'); void jCard.offsetWidth;
+    jCard.innerHTML = `
+      <div class="j-top"><span>Stage ${String(i + 1).padStart(2, '0')} / ${String(JN).padStart(2, '0')}</span><span class="pill ${st.status}">${STATUS[st.status]}</span></div>
+      <h3>${esc(st.title)}</h3>
+      <p>${esc(st.text)}</p>
+      <dl class="j-stats${st.goals ? ' goals' : ''}">${st.stats.map(([k, v]) => st.goals
+        ? `<div><dt><span class="goal-tag">Goal</span></dt><dd>${esc(v)}</dd></div>`
+        : `<div><dt>${esc(k)}</dt><dd class="${v ? '' : 'blank'}">${v ? esc(v) : '—'}</dd></div>`).join('')}</dl>`;
+    jCard.classList.add('show');
+  }
+  function journeyScroll() {
+    const r = jSec.getBoundingClientRect();
+    const p = Math.min(Math.max(-r.top / (jSec.offsetHeight - innerHeight), 0), .9999);
+    showStage(Math.floor(p * JN));
+  }
+
+  const onScroll = () => { stackScroll(); journeyScroll(); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>

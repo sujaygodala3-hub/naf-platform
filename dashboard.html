@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | [PROJECT NAME]</title>
+<meta name="description" content="Live dashboard for the microfluidic EV assay platform. Connect the device over USB in Chrome, or play a simulated run.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0E6B73">
+<script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="dash-hero">
+    <div class="wrap">
+      <p class="eyebrow rise">Live dashboard</p>
+      <h1 class="rise" style="--d:.08s">Watch a run, step by step</h1>
+      <p class="sub rise" style="--d:.16s">Plug the device into this computer with a USB cable and connect, or play a simulated run to see how the dashboard works without a device.</p>
+      <div class="dash-bar rise" style="--d:.24s">
+        <button class="btn btn-primary" type="button" id="connectBtn">Connect device</button>
+        <label class="sr-only" for="baud">Baud rate</label>
+        <select id="baud" aria-label="Baud rate">
+          <option value="115200" selected>115200 baud</option>
+          <option value="57600">57600 baud</option>
+          <option value="9600">9600 baud</option>
+        </select>
+        <button class="btn btn-ghost" type="button" id="disconnectBtn" hidden>Disconnect</button>
+        <button class="btn btn-ghost" type="button" id="demoBtn">Run demo</button>
+        <button class="btn btn-ghost" type="button" id="stopBtn" hidden>Stop demo</button>
+        <span class="conn" id="conn" role="status"><i></i><span>Not connected</span></span>
+      </div>
+      <p class="notice" id="noSerial" hidden>This browser can’t talk to USB devices. To connect the device, open this page in Chrome or Edge on a computer. You can still play the simulated run here.</p>
+      <p class="notice info" id="serialHint" hidden></p>
+    </div>
+  </section>
+
+  <div class="sim-banner" id="simBanner" hidden><div><i aria-hidden="true"></i>Simulated data · no device connected</div></div>
+
+  <div class="wrap">
+    <div class="dash">
+      <section class="panel p-steps" aria-labelledby="stepsH">
+        <h2 id="stepsH">Protocol <small id="stepNow">Waiting for a run</small></h2>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+
+      <section class="panel p-cam" aria-labelledby="camH">
+        <h2 id="camH">Camera <small>What the camera sees on the chip</small></h2>
+        <div class="cams">
+          <div class="cam"><div class="lab">Bubble</div><div class="val" id="camBubble">—</div><div class="bar" id="barBubble"><i></i></div><div class="conf"><span>Confidence</span><span id="confBubble">—</span></div></div>
+          <div class="cam"><div class="lab">Beads</div><div class="val" id="camBeads">—</div><div class="bar" id="barBeads"><i></i></div><div class="conf"><span>Confidence</span><span id="confBeads">—</span></div></div>
+          <div class="cam"><div class="lab">Fluid</div><div class="val" id="camFluid">—</div><div class="bar" id="barFluid"><i></i></div><div class="conf"><span>Confidence</span><span id="confFluid">—</span></div></div>
+        </div>
+      </section>
+
+      <section class="panel p-result" aria-labelledby="resH">
+        <h2 id="resH">Result <small id="resSrc"></small></h2>
+        <div class="result">
+          <div class="big blank" id="resVal">—</div>
+          <span class="qual none" id="resQual">No result yet</span>
+          <div class="conf" style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>Confidence</span><span id="resConf">—</span></div>
+          <div class="bar" id="barRes"><i></i></div>
+          <p class="fine" id="resNote" style="margin:0">A reading appears only when the run passes every check.</p>
+          <div class="disclaim">Research prototype. Not a diagnosis.<small>A reading is a lab measurement on reference samples. It says nothing about anyone’s health.</small></div>
+        </div>
+      </section>
+
+      <section class="panel p-temp" aria-labelledby="tempH">
+        <h2 id="tempH">Temperature <small id="tempNow">—</small></h2>
+        <div class="chart"><canvas id="tempChart" role="img" aria-label="Chip temperature over time. No data yet."></canvas><div class="empty" id="tempEmpty">Temperature will appear here during a run.</div></div>
+        <div class="legend"><span><i></i>Chip temperature</span><span><i class="target"></i>37 °C target</span></div>
+      </section>
+
+      <section class="panel p-curve" aria-labelledby="curveH">
+        <h2 id="curveH">Measured curve <small id="curveNow">—</small></h2>
+        <div class="chart"><canvas id="curveChart" role="img" aria-label="Potentiostat curve. No data yet."></canvas><div class="empty" id="curveEmpty">The potentiostat curve appears at the measure step.</div></div>
+        <div class="legend"><span><i></i>Current vs. potential</span></div>
+      </section>
+
+      <section class="panel p-log" aria-labelledby="logH">
+        <h2 id="logH">Run log <button class="mini ghost" type="button" id="clearLog">Clear</button></h2>
+        <div class="log" id="log" role="log" aria-live="off" tabindex="0" aria-label="Run log"></div>
+      </section>
+
+      <section class="panel p-runs" aria-labelledby="runsH">
+        <h2 id="runsH">Past runs <small>Saved on this computer</small></h2>
+        <ul class="runs" id="runs"></ul>
+      </section>
+    </div>
+
+    <section class="sec" style="padding-top:0;border:0">
+      <p class="eyebrow">Message format</p>
+      <p class="fine" style="margin:0 0 16px">One JSON object per line over USB. <code>event</code> (text for the log) and <code>retry</code> (try number) are optional.</p>
+      <div class="fmt"><pre>{"t": 12.4, "step": "wash_1", "temp": 37.1, "cam": {"bubble": 0.02, "beads": "pelleted", "fluid": "filled", "conf": 0.93}}
+{"t": 410.0, "step": "measure", "curve": [[-0.2, 0.11], [-0.19, 0.12], ...]}
+{"t": 420.0, "step": "done", "result": {"value": 0.0, "unit": "a.u.", "quality": "ok", "conf": 0.88}}</pre></div>
+    </section>
+  </div>
+  <p class="sr-only" id="announcer" aria-live="polite"></p>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="site.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
