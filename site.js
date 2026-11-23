@@ -5,8 +5,8 @@
     { href: 'build.html', label: 'Build guide' },
     { href: 'dashboard.html', label: 'Dashboard' },
   ];
-  // TODO: point this at the project repository once it is public.
-  const REPO = 'https://github.com/sujaygodala3-hub';
+  // GitHub links are hidden while this is empty. Set it to the repository URL to show them again.
+  const REPO = '';
   const NAME = '[PROJECT NAME]';
 
   const html = document.documentElement;
@@ -15,7 +15,7 @@
   const links = PAGES.map(p => `<a href="${p.href}"${p.href === here ? ' aria-current="page"' : ''}>${p.label}</a>`).join('');
   const mark = '<svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="5"/><path d="M8 16h4c2 0 2-4 4-4s2 8 4 8 2-4 4-4"/><circle cx="16" cy="3.5" r="1.5"/></svg>';
   const logo = `<a class="logo" href="index.html" aria-label="${NAME} home">${mark}<span class="word">${NAME}</span></a>`;
-  const gh = `<a class="gh-link" href="${REPO}" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>`;
+  const gh = !REPO ? '' : `<a class="gh-link" href="${REPO}" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>`;
   const a11yIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5v5M12 14.5l-3 6M12 14.5l3 6"/></svg>';
 
   document.body.insertAdjacentHTML('afterbegin',
@@ -38,7 +38,7 @@
         </button>
       </nav>
     </header>
-    <div class="mobile-menu" id="mobileMenu"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact us</a><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></div>
+    <div class="mobile-menu" id="mobileMenu"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact us</a>${REPO ? `<a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</div>
     <div class="a11y-pop" id="a11yPop" role="dialog" aria-labelledby="a11yTitle" hidden>
       <button class="a11y-close" type="button" id="a11yClose" aria-label="Close accessibility settings">×</button>
       <h2 id="a11yTitle">Accessibility</h2>
@@ -54,8 +54,8 @@
   if (footerSlot) footerSlot.outerHTML = `
     <footer>
       <div class="wrap">
-        <div class="foot-top">${logo}<nav aria-label="Footer"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact</a><a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a></nav></div>
-        <div class="foot-bot"><span>© 2026 Sujay Godala and Varun Balam · <a href="${REPO}" target="_blank" rel="noopener">Open source on GitHub</a></span><span>Research prototype. Not a medical device and not a diagnosis.</span></div>
+        <div class="foot-top">${logo}<nav aria-label="Footer"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact</a>${REPO ? `<a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</nav></div>
+        <div class="foot-bot"><span>© 2026 Sujay Godala and Varun Balam${REPO ? ` · <a href="${REPO}" target="_blank" rel="noopener">Open source on GitHub</a>` : ''}</span><span>Research prototype. Not a medical device and not a diagnosis.</span></div>
       </div>
     </footer>`;
 
