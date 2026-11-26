@@ -160,7 +160,7 @@
   const logEl = $('log');
   const pad = n => String(n).padStart(2, '0');
   const clock = d => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  const TYPES = ['READY', 'STEP', 'ASK', 'WAIT', 'CHECK', 'TEMP', 'MAGNET', 'DONE', 'ERROR', 'CAMERA'];
+  const TYPES = ['READY', 'STEP', 'ASK', 'WAIT', 'CHECK', 'TEMP', 'MAGNET', 'DONE', 'ERROR', 'CAMERA', 'PUMP'];
   function addLog(entry) {
     S.lines.push(entry);
     if (S.lines.length > 5000) S.lines.shift();

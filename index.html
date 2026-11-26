@@ -96,10 +96,10 @@
   <section class="latest" id="latest">
     <div class="wrap">
       <p class="eyebrow rv">Latest progress · November 2026</p>
-      <h2 class="rv">The magnet moves, the camera sees, the AI runs.</h2>
-      <p class="rv" style="max-width:760px;color:var(--text);margin:0">The magnet sled now slides under the chip on command, the camera streams a sharp view of the chip over Wi-Fi, and a first AI model runs on the camera board. The pump, heater and LED ring arrive in early December.</p>
+      <h2 class="rv">The magnet moves, the camera sees, and the pump is in the design.</h2>
+      <p class="rv" style="max-width:760px;color:var(--text);margin:0">The magnet sled slides under the chip on command, the camera streams the chip over Wi-Fi, and a first AI model runs on the camera board. We added a peristaltic pump and tubing so washes fill on their own, planned the full wiring for the finished machine, and made new build images in the real print colors. The pump parts arrive November 28.</p>
       <div class="latest-grid">
-        <a class="rv" href="hardware.html"><b>Hardware</b><span>Every part with prices, what is inside the box, and ten fixes along the way.</span><em>See the build →</em></a>
+        <a class="rv" href="hardware.html"><b>Hardware</b><span>The pump and tubing, the full wiring, every part with prices, and the seven build steps.</span><em>See the machine →</em></a>
         <a class="rv" href="ai.html"><b>AI</b><span>Six chip stages, the model card, and practice results labeled as practice.</span><em>Read about the AI →</em></a>
         <a class="rv" href="dashboard.html"><b>Control panel</b><span>Start a test, answer prompts and watch it live. Try it with the simulator.</span><em>Open the control panel →</em></a>
         <a class="rv" href="firmware.html"><b>Firmware</b><span>Five Arduino programs for the two boards, and how to upload them.</span><em>Get the code →</em></a>
@@ -115,16 +115,16 @@
           <p class="eyebrow rv"><span class="n">01</span>See it in action</p>
           <h2 class="rv">Printed, assembled,<br>on the bench.</h2>
         </div>
-        <p class="rv">The whole device fits in a printed box. A deck on top holds the cartridge, a magnet drive slides underneath it, and the camera looks down from its arm.</p>
+        <p class="rv">The whole device fits in a printed box. A red top plate holds the chip, a magnet drive slides underneath it, a small pump adds wash buffer, and the camera looks down from its arm.</p>
       </div>
       <div class="action-grid">
-        <figure class="media rv" data-file="preview.jpg" style="--ar:16/10">
-          <div class="frame" data-file="preview.jpg"><img src="images/preview.jpg" width="1600" height="560" decoding="async" alt="Render of the assembled device: the printed box with the top deck and cartridge pocket, the camera post and arm with the camera and LED ring over the chip, and the magnet sled on its rails driven by a small stepper motor" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
-          <figcaption><b>The assembled device</b><span>The full build, with the magnet drive that moves beads under the chip.</span></figcaption>
+        <figure class="media rv" data-file="machine_overview.jpg" style="--ar:16/10">
+          <div class="frame" data-file="machine_overview.jpg"><img src="images/machine_overview.jpg" width="1600" height="1522" decoding="async" loading="lazy" alt="Labeled render of the whole machine in its real print colors: a black box with a red top plate and the chip in its pocket, the black camera post and dark gray arm holding the camera board over the chip, and a blue peristaltic pump with tubing from a buffer cup to the chip" onerror="this.closest('.media').classList.add('missing')"></div>
+          <figcaption><b>The machine</b><span>In the real print colors, with the pump and tubing that add wash buffer.</span></figcaption>
         </figure>
-        <figure class="media rv" data-file="how_it_connects.jpg" style="--ar:16/10">
-          <div class="frame" data-file="how_it_connects.jpg"><img src="images/how_it_connects.jpg" width="1600" height="1045" decoding="async" alt="Labeled render with the top plate lifted off the box: the AI camera on its arm sends what it sees down a wire to the ESP32, which drives the motor that slides the magnet under the chip and the heater switch, with a wire from the electrode to the potentiostat" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
-          <figcaption><b>How it connects</b><span>Inside the box: the electronics that run the protocol and read the chip.</span></figcaption>
+        <figure class="media rv" data-file="how_it_works_loop.jpg" style="--ar:16/10">
+          <div class="frame" data-file="how_it_works_loop.jpg"><img src="images/how_it_works_loop.jpg" width="1600" height="920" decoding="async" loading="lazy" alt="Diagram of the physical AI loop: the camera board sees the chip, the AI on the board labels the stage, the ESP32 decides the next move, the machine acts with the magnet, heater, pump and LEDs, you add sample and reagents and press the button, and the chip changes" onerror="this.closest('.media').classList.add('missing')"></div>
+          <figcaption><b>How it works</b><span>Camera sees, AI labels the stage, ESP32 acts. Then it looks again.</span></figcaption>
         </figure>
       </div>
     </div>
@@ -193,7 +193,7 @@
   <section class="exploded" aria-label="Exploded view">
     <div class="wrap">
       <figure class="media rv" data-file="what_goes_where.jpg" style="--ar:16/9">
-        <div class="frame" data-file="what_goes_where.jpg"><img src="images/what_goes_where.jpg" width="1600" height="1512" decoding="async" alt="Exploded view of the device from top to bottom: AI camera, camera arm, LED ring, camera post, top plate with the heater film, magnet, magnet sled, rail block, gear and stepper motor, and the electronics box" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+        <div class="frame" data-file="what_goes_where.jpg"><img src="images/what_goes_where.jpg" width="1431" height="1600" decoding="async" alt="Exploded view from top to bottom: camera board and LED ring on the camera arm, camera post, red top plate with the chip pocket and the blue pump, maroon rail block with the magnet sled, gear and stepper motor, and the black box with the electronics" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
         <figcaption><b>What goes where</b><span>The same four layers, pulled apart.</span></figcaption>
       </figure>
     </div>
@@ -311,9 +311,9 @@ saw:  beads_pelleted 91%  ✓</div>
           <a class="link-arrow" href="hardware.html" style="margin-top:26px">See every part and where it goes <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <figure class="media rv" data-file="assembly_steps.png" style="--ar:16/9;margin-top:80px">
-        <div class="frame" data-file="assembly_steps.png"><img src="images/assembly_steps.png" alt="Six numbered panels showing the device being assembled, from the empty printed tray to the finished build with the camera on its arm" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
-        <figcaption><b>Six steps to build it</b><span>The full walkthrough is in the build guide.</span></figcaption>
+      <figure class="media rv" data-file="assembly_steps.jpg" style="margin-top:80px;max-width:760px">
+        <div class="frame" data-file="assembly_steps.jpg"><img src="images/assembly_steps.jpg" width="1347" height="1600" loading="lazy" decoding="async" alt="Seven numbered renders in the real print colors showing the build: boards into the box, wiring, rail block and magnet sled, motor and gear, top plate and chip, post, arm, LED ring and camera, and finally the pump, tubing and buffer cup" onerror="this.closest('.media').classList.add('missing')"></div>
+        <figcaption><b>Seven steps to build it</b><span>Written out step by step on the <a href="hardware.html#build">Hardware page</a>.</span></figcaption>
       </figure>
     </div>
   </section>
@@ -387,7 +387,7 @@ saw:  beads_pelleted 91%  ✓</div>
       <a class="repo rv" href="https://github.com/sujaygodala3-hub" target="_blank" rel="noopener" aria-label="Open the repository on GitHub">
         <div class="repo-top"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>sujaygodala3-hub / <b>[repo]</b></span><em>Public</em></div>
         <ul>
-          <li><code>index.html · build.html</code><span>Project page and build guide</span></li>
+          <li><code>index.html · hardware.html</code><span>Project page, hardware and build steps</span></li>
           <li><code>dashboard.html</code><span>Live device dashboard over USB</span></li>
           <li><code>parts.js</code><span>One parts list for the whole site</span></li>
           <li><code>print_files/</code><span>Seven parts, .stl and .gcode</span></li>

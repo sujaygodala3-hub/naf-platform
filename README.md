@@ -17,12 +17,12 @@ The current model was trained on computer-drawn practice images. Practice images
 | Path | What it is |
 | --- | --- |
 | `index.html` | Project page, with a Latest progress block |
-| `hardware.html` | How it works, every part with prices, inside the box, engineering iterations, build status |
+| `hardware.html` | What the machine is and how to build it: how it works, every part, liquid handling, inside the box, wiring, iterations, status, and the seven build steps (`#build`) |
 | `ai.html` | The six stages, practice results, model card, next step, model downloads |
 | `dashboard.html` · `dashboard.js` | Control panel over Web Serial (Chrome or Edge), with a simulator |
 | `firmware.html` | The five Arduino programs as zips, and how to upload them |
-| `build.html` | Build guide: parts, print files, assembly, wiring |
-| `parts.js` | The one parts list. Every parts table and the build cost read from here |
+| `build.html` | Redirect to `hardware.html#build` (the build guide was merged into Hardware) |
+| `parts.js` | The one parts list and the real print colors. Every parts table and the build cost read from here |
 | `site.css` · `site.js` | Shared styles, header, footer, accessibility settings, full-size image viewer |
 | `images/` | Renders and diagrams, compressed to JPEG at 1600 px |
 | `downloads/` | Firmware zips and `downloads/model/` (model, labels, training script) |

@@ -6,7 +6,6 @@
     { href: 'ai.html', label: 'AI' },
     { href: 'dashboard.html', label: 'Dashboard' },
     { href: 'firmware.html', label: 'Firmware' },
-    { href: 'build.html', label: 'Build guide' },
   ];
   // GitHub links are hidden while this is empty. Set it to the repository URL to show them again.
   const REPO = '';

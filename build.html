@@ -3,166 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build guide | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
-<meta name="description" content="Parts, prices, print files, assembly steps and the wiring diagram for the 3D printed microfluidic EV assay platform.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#B3122A">
-<script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
-</head>
-<body>
-
-<div id="site-header"></div>
-
-<main id="main">
-  <section class="page-hero">
-    <div class="wrap">
-      <p class="eyebrow rise">Build guide</p>
-      <h1 class="rise" style="--d:.08s">Build one yourself</h1>
-      <p class="sub rise" style="--d:.16s">Everything you need to print, assemble and wire the device: the parts with prices, the print files, six assembly steps and the wiring diagram.</p>
-      <div class="hero-meta rise" style="--d:.24s">
-        <div><b>7</b><span>printed parts</span></div>
-        <div><b data-build-cost>TBD</b><span>device build cost</span></div>
-        <div><b>37 °C</b><span>held at the chip</span></div>
-        <div><b>ESP32</b><span>runs the protocol</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 01 PARTS -->
-  <section class="sec" id="parts">
-    <div class="wrap">
-      <p class="eyebrow rv"><span class="n">01</span>Parts</p>
-      <h2 class="rv">Complete parts list</h2>
-      <p class="intro rv">Prices paid or listed in November 2026, before tax. A ~ means the price is approximate. The potentiostat is borrowed and not counted. The <a href="hardware.html#parts">hardware page</a> shows where each part goes.</p>
-      <div class="table-scroll rv">
-        <table class="mtable" id="deviceTable">
-          <caption class="sr-only">Device parts and prices</caption>
-          <thead><tr><th scope="col">#</th><th scope="col">Part</th><th scope="col" class="price">Price</th></tr></thead>
-          <tbody></tbody>
-          <tfoot><tr><td></td><td>Device total (borrowed items not counted)</td><td class="price" data-build-cost>TBD</td></tr></tfoot>
-        </table>
-      </div>
-      <h3 class="rv" style="font-size:clamp(24px,2.4vw,32px);margin:56px 0 10px">Assay reagents</h3>
-      <p class="fine rv" style="margin:0 0 20px">Bought for the lab work, not counted in the device cost. We test with reference EVs and spiked buffer only.</p>
-      <div class="table-scroll rv">
-        <table class="mtable" id="assayTable">
-          <caption class="sr-only">Assay reagents and prices</caption>
-          <thead><tr><th scope="col">#</th><th scope="col">Reagent</th><th scope="col" class="price">Price</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p class="fine rv">Not counted anywhere: the 3D printer, a computer with Chrome for the dashboard, and basic lab tools like pipettes.</p>
-    </div>
-  </section>
-
-  <!-- 02 PRINT FILES -->
-  <section class="sec" id="print">
-    <div class="wrap">
-      <p class="eyebrow rv"><span class="n">02</span>Print files</p>
-      <h2 class="rv">Download and print</h2>
-      <p class="intro rv">Seven parts, each as a 3D model (.stl) and a sliced file (.gcode).</p>
-      <div data-print-files="grid" class="rv"></div>
-      <p class="fine rv">The .gcode files are sliced for an Elegoo Neptune 4 Pro with PLA. For other printers, slice the .stl yourself.</p>
-    </div>
-  </section>
-
-  <!-- 03 WHAT GOES WHERE -->
-  <section class="sec" id="where">
-    <div class="wrap">
-      <p class="eyebrow rv"><span class="n">03</span>What goes where</p>
-      <h2 class="rv">The exploded view</h2>
-      <p class="intro rv">From top to bottom: camera arm and post, deck with the cartridge pocket, the magnet sled on its rails, and the electronics tray.</p>
-      <figure class="media rv" data-file="what_goes_where.jpg" style="--ar:16/9">
-        <div class="frame" data-file="what_goes_where.jpg"><img src="images/what_goes_where.jpg" width="1600" height="1512" decoding="async" alt="Exploded view of the device from top to bottom: AI camera, camera arm, LED ring, camera post, top plate with the heater film, magnet, magnet sled, rail block, gear and stepper motor, and the electronics box" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
-      </figure>
-    </div>
-  </section>
-
-  <!-- 04 ASSEMBLY -->
-  <section class="sec" id="assembly">
-    <div class="wrap">
-      <p class="eyebrow rv"><span class="n">04</span>Assembly</p>
-      <h2 class="rv">Step by step</h2>
-      <p class="intro rv">The six steps below match the six panels in the picture.</p>
-      <figure class="media rv" data-file="assembly_steps.png" style="--ar:16/9;margin-bottom:50px">
-        <div class="frame" data-file="assembly_steps.png"><img src="images/assembly_steps.png" alt="Six numbered panels showing the device being assembled, from the empty printed tray to the finished build with the camera on its arm" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
-      </figure>
-      <ol class="steps-list">
-        <li class="rv"><div class="n">01</div><div><h3>Print the parts</h3><p>Print all seven parts in PLA. Clean up any stringing around the rails and the pinion teeth so the sled slides freely.</p></div></li>
-        <li class="rv"><div class="n">02</div><div><h3>Fill the tray</h3><p>Mount the ESP32, the stepper driver, the heater control and the potentiostat in the tray. Leave room for the USB cable to reach the ESP32.</p></div></li>
-        <li class="rv"><div class="n">03</div><div><h3>Fit the magnet drive</h3><p>Seat the rail block, slide the magnet sled onto its rails, and press the pinion onto the stepper shaft so it meshes with the rack on the sled.</p><p class="callout">Turn the pinion by hand first. The sled should run end to end without catching.</p></div></li>
-        <li class="rv"><div class="n">04</div><div><h3>Add the deck</h3><p>Put the heater and temperature sensor in place under the cartridge pocket, then fit the deck on top of the tray.</p></div></li>
-        <li class="rv"><div class="n">05</div><div><h3>Mount the camera</h3><p>Fix the camera post to the deck, attach the arm, then mount the Freenove ESP32-S3 camera board and LED ring so they look straight down at the cartridge pocket.</p></div></li>
-        <li class="rv"><div class="n">06</div><div><h3>Wire it and test it</h3><p>Follow the wiring diagram below, upload the <a href="firmware.html">firmware</a>, and plug the ESP32 into a computer. Open the <a href="dashboard.html">control panel</a>, connect, and check that the temperature line settles at 37 °C before you run anything wet.</p></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 05 WIRING -->
-  <section class="sec" id="wiring">
-    <div class="wrap">
-      <p class="eyebrow rv"><span class="n">05</span>Wiring</p>
-      <h2 class="rv">The wiring diagram</h2>
-      <p class="intro rv">The ESP32 is in the middle of everything. This is the wiring as it is today, with pin numbers.</p>
-      <div class="two-col">
-        <figure class="media rv" data-file="wiring_now.jpg" style="--ar:4/3">
-          <div class="frame" data-file="wiring_now.jpg"><img src="images/wiring_now.jpg" width="1600" height="1178" alt="Wiring diagram. Driver board IN1 to IN4 go to ESP32 pins 15, 16, 17 and 18, with plus on 3V3 for now and minus on GND. The start button goes to pin 4 and GND. Camera board pin 14 goes to ESP32 pin 9, pin 21 to pin 10, and GND to GND." loading="lazy" decoding="async" onerror="this.closest('.media').classList.add('missing')"></div>
-        </figure>
-        <div class="table-scroll rv">
-          <table class="mtable" style="min-width:0">
-            <caption class="sr-only">What connects to the ESP32</caption>
-            <thead><tr><th scope="col">Connects to the ESP32</th><th scope="col">What travels on it</th></tr></thead>
-            <tbody>
-              <tr><td>Camera board (pins 9, 10, GND)</td><td>Short messages with the stage it sees, like <code>CHK well_filled 0.91</code></td></tr>
-              <tr><td>Stepper driver (pins 15 to 18)</td><td>Steps that move the magnet sled</td></tr>
-              <tr><td>Heater MOSFET (pin 21)</td><td>On and off, to hold 37 °C</td></tr>
-              <tr><td>Thermistor (pin 1)</td><td>The chip temperature</td></tr>
-              <tr><td>Start button (pin 4)</td><td>Start a test, or confirm a step</td></tr>
-              <tr><td>LED ring (pin 5), status LED (pin 2)</td><td>Light for the camera, and ready / running / done</td></tr>
-              <tr><td>Computer (USB)</td><td>Power, and one text line per update for the control panel</td></tr>
-            </tbody>
-          </table>
-          <p class="callout warn">Unplug power before you change any wiring, and keep the heater away from the PLA walls.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 TALK TO IT -->
-  <section class="sec" id="format" style="border-bottom:0">
-    <div class="wrap">
-      <p class="eyebrow rv"><span class="n">06</span>Talk to it</p>
-      <h2 class="rv">What the device sends</h2>
-      <p class="intro rv">Over USB at 115200 baud, the ESP32 prints one line at a time. The first word says what kind of line it is, and the control panel reads exactly this.</p>
-      <div class="fmt rv"><pre>STEP 4 of 23: wash buffer (wash 1)
-ASK Add wash buffer (wash 1) to the well, then confirm  (press the button or type y)
-CHECK ok well_filled (91% sure)
-WAIT 3.5 min left
-TEMP 36.8
-DONE test finished</pre></div>
-      <div class="next-cta">
-        <h2>Built it? Plug it in.</h2>
-        <a class="btn btn-primary" href="dashboard.html">Open the control panel <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div id="site-footer"></div>
-
-<script src="parts.js"></script>
-<script src="site.js"></script>
+<title>Build guide moved | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="hardware.html#build">
+<!-- The build guide is now part of the Hardware page. Old links land on the matching section. -->
 <script>
-(() => {
-  const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const rows = list => list.map((p, i) => `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td><b>${esc(p.name)}</b><small>${esc(p.note)}</small></td><td class="price${p.price == null ? ' tbd' : ''}">${Parts.priceText(p)}</td></tr>`).join('');
-  document.querySelector('#deviceTable tbody').innerHTML = rows(Parts.DEVICE);
-  document.querySelector('#assayTable tbody').innerHTML = rows(Parts.ASSAY);
+(function () {
+  var map = { parts: 'parts', where: 'parts', wiring: 'wiring', print: 'build', assembly: 'build', format: 'build' };
+  var h = location.hash.replace('#', '');
+  location.replace('hardware.html#' + (map[h] || 'build'));
 })();
 </script>
+<meta http-equiv="refresh" content="0; url=hardware.html#build">
+<style>body{font:17px/1.5 system-ui,sans-serif;background:#F7F4F5;color:#121011;margin:0;padding:60px 16px;text-align:center}a{color:#B3122A}</style>
+</head>
+<body>
+<p>The build guide is now part of the Hardware page. <a href="hardware.html#build">Go to Build it</a>.</p>
 </body>
 </html>

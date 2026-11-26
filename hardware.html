@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hardware | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
-<meta name="description" content="The 3D printed benchtop machine: how the camera, AI and ESP32 work together, every part with prices, what is inside the box, and what is built so far.">
+<meta name="description" content="The 3D printed benchtop machine: how the camera, AI and ESP32 work together, every part with prices, the pump and tubing, what is inside the box, the wiring, and how to build it.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#B3122A">
 <script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
@@ -31,9 +31,12 @@
         <div><b>35 mm</b><span>magnet travel to the chip</span></div>
         <div><b>23</b><span>steps per test</span></div>
       </div>
-      <button type="button" class="zoomable hero-img rise" style="--d:.3s" data-zoom="images/preview.jpg">
-        <figure class="media"><div class="frame"><img src="images/preview.jpg" width="1600" height="560" fetchpriority="high" alt="Two 3D renders. Left: the printed box with the blue top plate, the chip pocket, and the camera board on its post and arm looking down at the chip. Right: the orange magnet sled on its rails under the plate, with the magnet and the red rack the gear drives."></div></figure>
-        <span class="hint">Click to see full size</span>
+      <nav class="jump rise" style="--d:.28s" aria-label="On this page">
+        <a href="#how">How it works</a><a href="#parts">Every part</a><a href="#liquid">Liquid handling</a><a href="#inside">Inside the box</a><a href="#wiring">Wiring</a><a href="#iterations">Iterations</a><a href="#status">Status</a><a href="#build">Build it</a>
+      </nav>
+      <button type="button" class="zoomable hero-img hero-narrow rise" style="--d:.3s" data-zoom="images/machine_overview.jpg">
+        <figure class="media"><div class="frame"><img src="images/machine_overview.jpg" width="1600" height="1522" fetchpriority="high" alt="Labeled render of the whole machine in its real print colors: a black box with a red top plate, the chip in its pocket, the black camera post and dark gray arm holding the camera board over the chip, and a blue peristaltic pump with clear silicone tubing running from a buffer cup through printed grooves to the chip."></div></figure>
+        <span class="hint">The whole machine, in the real print colors. Click to see full size</span>
       </button>
     </div>
   </section>
@@ -43,43 +46,28 @@
     <div class="wrap">
       <p class="eyebrow rv"><span class="n">01</span>How it works</p>
       <h2 class="rv">See, label, act</h2>
-      <p class="intro rv">This is the physical AI loop. The camera looks at the chip, a small AI model on the camera board names what stage the chip is in, and the ESP32 decides what to do. Then the camera looks again.</p>
+      <p class="intro rv">This is the physical AI loop. The camera looks at the chip, a small AI model on the camera board names the stage, and the ESP32 decides what to do next. Then the camera looks again.</p>
 
-      <figure class="loopdia rv" aria-labelledby="loopCap">
-        <svg viewBox="0 0 1000 300" role="img" aria-labelledby="loopTitle loopDesc">
-          <title id="loopTitle">The physical AI loop</title>
-          <desc id="loopDesc">Four boxes in a loop. 1, the camera sees the chip. 2, the AI on the camera board labels the stage and sends a line like CHK well_filled 0.91 to the ESP32. 3, the ESP32 decides. 4, the motor, heater and pump act, or the machine asks you. An arrow returns to the camera to look again.</desc>
-          <defs><marker id="arrowHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B3122A"/></marker></defs>
-          <g class="node"><rect x="10" y="40" width="200" height="120" rx="16"/><text class="k" x="30" y="72">01 · SEE</text><text class="t" x="30" y="102">Camera sees</text><text class="s" x="30" y="126">Looks down at the chip</text><text class="s" x="30" y="144">under the LED ring</text></g>
-          <g class="node hot"><rect x="270" y="40" width="200" height="120" rx="16"/><text class="k" x="290" y="72">02 · LABEL</text><text class="t" x="290" y="102">AI names the stage</text><text class="s" x="290" y="126">Runs on the camera</text><text class="s" x="290" y="144">board itself</text></g>
-          <g class="node"><rect x="530" y="40" width="200" height="120" rx="16"/><text class="k" x="550" y="72">03 · DECIDE</text><text class="t" x="550" y="102">ESP32 decides</text><text class="s" x="550" y="126">Right stage? Sure</text><text class="s" x="550" y="144">enough? Then go.</text></g>
-          <g class="node hot"><rect x="790" y="40" width="200" height="120" rx="16"/><text class="k" x="810" y="72">04 · ACT</text><text class="t" x="810" y="102">Machine acts</text><text class="s" x="810" y="126">Continue, wait,</text><text class="s" x="810" y="144">or ask you</text></g>
-          <path class="arrow" d="M212 100 H266"/>
-          <path class="arrow" d="M472 100 H526"/>
-          <path class="arrow" d="M732 100 H786"/>
-          <text class="msgtxt" x="500" y="30" text-anchor="middle">CHK well_filled 0.91</text>
-          <path class="arrow back" d="M890 164 V240 H110 V166"/>
-          <text class="s" x="500" y="266" text-anchor="middle">then the camera looks again</text>
-        </svg>
-        <figcaption id="loopCap" class="sr-only">The loop repeats at every step of the test.</figcaption>
-      </figure>
+      <ol class="loopflow rv" aria-label="The physical AI loop, in order">
+        <li class="lf-black"><span class="k">01</span><b>Camera board</b><span>sees the chip</span></li>
+        <li class="lf-gray"><span class="k">02</span><b>AI on the board</b><span>labels the stage</span><code>CHK beads_pelleted 0.91</code></li>
+        <li class="lf-black"><span class="k">03</span><b>ESP32 brain</b><span>decides the next move</span></li>
+        <li class="lf-red"><span class="k">04</span><b>Machine acts</b><span>magnet, heater, pump, LEDs</span></li>
+        <li class="lf-light"><span class="k">05</span><b>You</b><span>add sample and reagents, press the button</span></li>
+        <li class="lf-maroon"><span class="k">06</span><b>Chip changes</b><span>beads move, wells fill. Back to 01.</span></li>
+      </ol>
+      <p class="fine rv">If the AI can’t confirm a step within 20 seconds, the machine falls back to waiting for your button press. It only trusts an answer when the AI is at least 70% sure.</p>
 
-      <div class="loop-steps">
-        <div class="rv"><b>Camera sees</b><p>A Freenove ESP32-S3 camera board sits on the printed arm, looking straight down at the chip pocket.</p></div>
-        <div class="rv"><b>AI labels the stage</b><p>The model on the camera board picks one of six stages and sends it over three wires, like <code>CHK well_filled 0.91</code>.</p></div>
-        <div class="rv"><b>ESP32 acts</b><p>If the stage is right and the AI is at least 70% sure, it moves on. If not after 20 seconds, it stops and asks you to check by eye.</p></div>
-      </div>
-
-      <div class="two-col" style="margin-top:56px">
-        <button type="button" class="zoomable rv" data-zoom="images/how_it_connects.jpg">
-          <figure class="media"><div class="frame"><img src="images/how_it_connects.jpg" width="1600" height="1045" loading="lazy" decoding="async" alt="Labeled render with the top plate lifted off the box. The AI camera on its arm sends what it sees down a yellow wire to the ESP32 in the box. The ESP32 sends orders on purple wires to the motor driver and heater switch. The motor and gear slide the magnet under the chip, and a red wire runs from the electrode under the chip to the potentiostat."></div></figure>
-          <span class="hint">How the parts connect. Click to see full size</span>
+      <div class="two-col" style="margin-top:50px">
+        <button type="button" class="zoomable rv" data-zoom="images/how_it_works_loop.jpg">
+          <figure class="media"><div class="frame"><img src="images/how_it_works_loop.jpg" width="1600" height="920" loading="lazy" decoding="async" alt="Diagram of the physical AI loop in six boxes: the camera board sees the chip, the AI on the board labels the stage and sends CHK beads_pelleted 0.91, the ESP32 brain decides the next move, the machine acts with the magnet, heater, pump and LEDs, you add sample and reagents and press the button, and the chip changes as beads move and wells fill."></div></figure>
+          <span class="hint">The same loop as a picture. Click to see full size</span>
         </button>
         <div class="rv">
           <h3 style="font-size:clamp(24px,2.4vw,32px);margin-bottom:14px">Who does what</h3>
           <ul class="callout" style="list-style:none;padding-left:18px;margin:0">
-            <li style="margin:0 0 10px"><b>The eyes.</b> The camera board watches the chip and runs the AI.</li>
-            <li style="margin:0 0 10px"><b>The brain.</b> The ESP32-S3 runs all 23 steps and reads the camera's messages.</li>
+            <li style="margin:0 0 10px"><b>The eyes.</b> A Freenove ESP32-S3 camera board on the arm watches the chip and runs the AI.</li>
+            <li style="margin:0 0 10px"><b>The brain.</b> The ESP32-S3 in the box runs all 23 steps and reads the camera’s messages over three wires.</li>
             <li style="margin:0 0 10px"><b>The hands.</b> A stepper motor turns a gear against a rack to slide the magnet under the chip and back.</li>
             <li style="margin:0 0 10px"><b>Heat and liquid.</b> A heater film and thermistor hold 37 °C. A small pump adds wash buffer.</li>
             <li style="margin:0"><b>The reading.</b> A potentiostat measures the signal at the end.</li>
@@ -99,10 +87,11 @@
         <div><div class="big" data-build-cost>TBD</div><span class="fine" style="margin:0">total parts cost</span></div>
         <p>Commercial lab automation for this kind of assay costs thousands of dollars. The potentiostat is borrowed and not counted here.</p>
       </div>
+      <ul class="color-legend rv" id="colorLegend" aria-label="Real print colors"></ul>
       <div class="two-col">
-        <button type="button" class="zoomable rv" data-zoom="images/every_part_explained.jpg">
-          <figure class="media"><div class="frame"><img src="images/every_part_explained.jpg" width="1208" height="1600" loading="lazy" decoding="async" alt="Side view of the machine cut in half with 17 numbered parts: camera board and LED ring on the arm, heater film and thermistor under the chip, magnets in the sled, stepper motor and gear, driver board, ESP32-S3, 12V to 5V converter, MOSFET, resistors, power jack, push button, status LED, jumper wires, 12V adapter and M3 screws, each with a one-line description."></div></figure>
-          <span class="hint">Every part, numbered. Click to see full size</span>
+        <button type="button" class="zoomable rv" data-zoom="images/what_goes_where.jpg">
+          <figure class="media"><div class="frame"><img src="images/what_goes_where.jpg" width="1431" height="1600" loading="lazy" decoding="async" alt="Exploded view from top to bottom: the camera board and LED ring on the dark gray camera arm, the black camera post, the red top plate with the chip pocket and the blue peristaltic pump whose motor drops through a round hole, the maroon rail block with the black magnet sled, the gear and stepper motor, and the black box that holds the ESP32, motor driver, converter and MOSFETs."></div></figure>
+          <span class="hint">What goes where. Click to see full size</span>
         </button>
         <div class="table-scroll rv">
           <table class="mtable" id="deviceTable">
@@ -113,46 +102,102 @@
           </table>
         </div>
       </div>
+      <h3 class="rv" style="font-size:clamp(24px,2.4vw,32px);margin:56px 0 10px">Assay reagents</h3>
+      <p class="fine rv" style="margin:0 0 20px">Bought for the lab work, not counted in the device cost. We test with reference EVs and spiked buffer only.</p>
+      <div class="table-scroll rv">
+        <table class="mtable" id="assayTable">
+          <caption class="sr-only">Assay reagents and prices</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Reagent</th><th scope="col" class="price">Price</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="fine rv">Not counted anywhere: the 3D printer, a computer with Chrome for the control panel, and basic lab tools like pipettes.</p>
     </div>
   </section>
 
-  <!-- 03 INSIDE THE BOX -->
+  <!-- 03 LIQUID HANDLING -->
+  <section class="sec" id="liquid">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">03</span>Liquid handling</p>
+      <h2 class="rv">The pump and tubing</h2>
+      <div class="two-col">
+        <button type="button" class="zoomable rv" data-zoom="images/pump_and_tubing.jpg">
+          <figure class="media"><div class="frame"><img src="images/pump_and_tubing.jpg" width="1600" height="1474" loading="lazy" decoding="async" alt="Render of the red top plate with the blue peristaltic pump. An inlet tube runs from a buffer cup up to the pump, and the outlet tube runs in a printed groove on the plate and ends at the chip's inlet."></div></figure>
+          <span class="hint">Pump and tubing. Click to see full size</span>
+        </button>
+        <div class="rv">
+          <p class="lead-p">A cup of wash buffer feeds a small peristaltic pump that sits on the top plate. The outlet tube runs through a printed groove to the chip’s inlet, so the buffer lands in the same place every time.</p>
+          <p class="lead-p">For the wash steps, the ESP32 turns the pump on through a MOSFET on pin 13. A 1N4007 diode across the pump protects the MOSFET from voltage spikes when the motor switches off.</p>
+          <p class="fine">The pump, diodes and tubing arrive on November 28. Until then, wash buffer is added by pipette.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 INSIDE THE BOX -->
   <section class="sec" id="inside">
     <div class="wrap">
-      <p class="eyebrow rv"><span class="n">03</span>Inside the box</p>
+      <p class="eyebrow rv"><span class="n">04</span>Inside the box</p>
       <h2 class="rv">Where everything sits</h2>
-      <p class="intro rv">Four views of the inside. Click any picture to open it full size.</p>
+      <p class="intro rv">Click either picture to open it full size.</p>
       <div class="img-grid">
         <button type="button" class="zoomable rv" data-zoom="images/inside_the_box.jpg">
-          <figure class="media"><div class="frame"><img src="images/inside_the_box.jpg" width="1600" height="1035" loading="lazy" decoding="async" alt="Render of the box with the front wall cut away. The red rail and sled are screwed under the top plate, the motor hangs behind the rail, camera wires come down through the big round hole, the ESP32 is taped flat with its USB end to the back, and the green driver board and start button sit at the front."></div><figcaption><b>Inside the box</b><span>Front wall cut away.</span></figcaption></figure>
-        </button>
-        <button type="button" class="zoomable rv" data-zoom="images/what_goes_where.jpg">
-          <figure class="media"><div class="frame"><img src="images/what_goes_where.jpg" width="1600" height="1512" loading="lazy" decoding="async" alt="Exploded view from top to bottom: AI camera, camera arm, LED ring, camera post, orange top plate with the heater film, magnet, magnet sled, dark red rail block, gear and stepper motor, and the electronics box with the button and light. Printed parts are labeled in orange and bought parts in blue, numbered in build order."></div><figcaption><b>What goes where</b><span>Pulled apart, top to bottom, in build order.</span></figcaption></figure>
-        </button>
-        <button type="button" class="zoomable rv" data-zoom="images/wiring_now.jpg">
-          <figure class="media"><div class="frame"><img src="images/wiring_now.jpg" width="1600" height="1178" loading="lazy" decoding="async" alt="Wiring diagram. Driver board IN1 to IN4 go to ESP32 pins 15, 16, 17 and 18, with plus on 3V3 for now and minus on GND. The start button goes to pin 4 and GND. The camera board pin 14 goes to ESP32 pin 9, pin 21 to pin 10, and GND to GND. USB-C goes to the laptop."></div><figcaption><b>The wiring right now</b><span>Motor on 3V3 for tests until the 5V converter is in.</span></figcaption></figure>
+          <figure class="media"><div class="frame"><img src="images/inside_the_box.jpg" width="1600" height="1341" loading="lazy" decoding="async" alt="Render of the black box with the front wall and top plate removed. The maroon rail block and magnet sled hang from the top plate, the pump motor sits back left, the 12V to 5V converter and MOSFETs are behind the rail at the back right, and the ESP32, the wires to the motor driver, the motor driver and the start button are at the front."></div><figcaption><b>Inside the box</b><span>Front wall and top plate removed.</span></figcaption></figure>
         </button>
         <button type="button" class="zoomable rv" data-zoom="images/camera_wire_route.jpg">
-          <figure class="media"><div class="frame"><img src="images/camera_wire_route.jpg" width="1600" height="1306" loading="lazy" decoding="async" alt="Render of the camera wire route in five steps: from the camera board on top of the arm, along the arm to the post, down the side of the post, through the small slot next to the post, and inside the box to ESP32 pins 9, 10 and GND."></div><figcaption><b>Camera wire route</b><span>Three wires from the arm down to the ESP32.</span></figcaption></figure>
+          <figure class="media"><div class="frame"><img src="images/camera_wire_route.jpg" width="1342" height="1600" loading="lazy" decoding="async" alt="Render of the machine showing the three camera link wires running along the camera arm, down the post, and into the box through the big round hole next to the pump."></div><figcaption><b>Camera link wires</b><span>Three wires along the arm, down the post, into the box.</span></figcaption></figure>
         </button>
       </div>
     </div>
   </section>
 
-  <!-- 04 ITERATIONS -->
+  <!-- 05 WIRING -->
+  <section class="sec" id="wiring">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">05</span>Wiring</p>
+      <h2 class="rv">The full wiring</h2>
+      <p class="intro rv">This is the planned wiring for the finished machine, with the pump, heater, LED ring, thermistor and camera link. Today the motor driver runs from 3V3 for tests until the 5V converter arrives.</p>
+      <div class="two-col">
+        <button type="button" class="zoomable rv" data-zoom="images/wiring_full.jpg">
+          <figure class="media"><div class="frame"><img src="images/wiring_full.jpg" width="1600" height="1187" loading="lazy" decoding="async" alt="Full wiring diagram. ESP32 pins 15 to 18 go to motor driver IN1 to IN4. Pin 4 goes to the start button, pin 2 to the status LED through 220 ohm, pin 21 to the heater MOSFET, pin 13 to the pump MOSFET, pin 5 to the LED ring, pin 1 to the thermistor divider, and pins 9 and 10 to the camera board pins 14 and 21. The 12V adapter feeds the heater, the pump and a 12V to 5V converter that powers the ESP32, motor driver, LED ring and camera. A 1N4007 diode sits across the pump, and all grounds are connected."></div></figure>
+          <span class="hint">Full wiring. Click to see full size</span>
+        </button>
+        <div class="table-scroll rv">
+          <table class="mtable" style="min-width:0">
+            <caption class="sr-only">What connects to the ESP32</caption>
+            <thead><tr><th scope="col">ESP32 pin</th><th scope="col">Goes to</th></tr></thead>
+            <tbody>
+              <tr><td>15, 16, 17, 18</td><td>Motor driver IN1 to IN4 (moves the magnet sled)</td></tr>
+              <tr><td>4</td><td>Start button (to GND)</td></tr>
+              <tr><td>2</td><td>Status LED, through 220 ohm</td></tr>
+              <tr><td>21</td><td>Heater MOSFET (heater film, 12V)</td></tr>
+              <tr><td>13</td><td>Pump MOSFET (pump, 12V, diode across it)</td></tr>
+              <tr><td>5</td><td>LED ring DIN</td></tr>
+              <tr><td>1</td><td>Thermistor divider (3V3, 10k, NTC, GND)</td></tr>
+              <tr><td>9, 10, GND</td><td>Camera board pins 14 (TX), 21 (RX), GND</td></tr>
+              <tr><td>5V in</td><td>12V to 5V converter (set to 5.0 V first)</td></tr>
+            </tbody>
+          </table>
+          <p class="callout warn">Set the converter to 5.0 V before you connect any board. Connect every ground together. Unplug power before you change any wiring, and keep the heater away from the PLA walls.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 ITERATIONS -->
   <section class="sec" id="iterations">
     <div class="wrap">
-      <p class="eyebrow rv"><span class="n">04</span>Engineering iterations</p>
+      <p class="eyebrow rv"><span class="n">06</span>Engineering iterations</p>
       <h2 class="rv">What broke, and how we fixed it</h2>
       <p class="intro rv">Ten problems we hit while building it, in order.</p>
       <ol class="vtl" id="vtl"></ol>
     </div>
   </section>
 
-  <!-- 05 BUILD STATUS -->
-  <section class="sec" id="status" style="border-bottom:0">
+  <!-- 07 BUILD STATUS -->
+  <section class="sec" id="status">
     <div class="wrap">
-      <p class="eyebrow rv"><span class="n">05</span>Build status</p>
+      <p class="eyebrow rv"><span class="n">07</span>Build status</p>
       <h2 class="rv">Where the build is now</h2>
       <p class="intro rv">As of late November 2026.</p>
       <div class="status-grid">
@@ -190,6 +235,43 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <!-- 08 BUILD IT -->
+  <section class="sec" id="build" style="border-bottom:0">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">08</span>Build it</p>
+      <h2 class="rv">Seven steps to build one</h2>
+      <p class="intro rv">Print the parts, buy the <a href="#parts">parts above</a>, and follow the <a href="#wiring">wiring</a>. Then put it together in this order.</p>
+      <button type="button" class="zoomable rv" data-zoom="images/assembly_steps.jpg">
+        <figure class="media hero-narrow"><div class="frame"><img src="images/assembly_steps.jpg" width="1347" height="1600" loading="lazy" decoding="async" alt="Seven numbered renders in the real print colors: 1, boards taped into the black box; 2, jumper wires connecting the boards; 3, the maroon rail block and magnet sled; 4, the motor and gear; 5, the red top plate and chip on the box; 6, the post, arm, LED ring and camera; 7, the blue pump, tubing and buffer cup. A legend shows the print colors."></div></figure>
+        <span class="hint">All seven steps. Click to see full size</span>
+      </button>
+      <ol class="steps-list" style="margin-top:40px">
+        <li class="rv"><div class="n">01</div><div><h3>Boards into the box</h3><p>Tape the ESP32, motor driver, 12V to 5V converter and MOSFETs to the floor of the box. The button goes in the front wall and the power jack in the back.</p></div></li>
+        <li class="rv"><div class="n">02</div><div><h3>Wire the boards</h3><p>Use jumper wires: motor driver to pins 15 to 18, button to pin 4, then the heater and pump MOSFETs and the converter power. See the <a href="#wiring">wiring</a>.</p><p class="callout">Set the converter to 5.0 V before anything else is connected.</p></div></li>
+        <li class="rv"><div class="n">03</div><div><h3>Rail block and magnet sled</h3><p>The sled goes in teeth down, magnet up. The rail block screws to the underside of the top plate.</p></div></li>
+        <li class="rv"><div class="n">04</div><div><h3>Motor and gear</h3><p>Push the gear onto the motor shaft. Zip-tie or screw the motor to the rail block’s hanging plate.</p><p class="callout">Turn the gear by hand first. The sled should run end to end without catching.</p></div></li>
+        <li class="rv"><div class="n">05</div><div><h3>Top plate and chip</h3><p>Put the top plate on the box. The heater film and thermistor go in the pocket, then the chip on top.</p></div></li>
+        <li class="rv"><div class="n">06</div><div><h3>Post, arm, LED ring, camera</h3><p>The post goes in the square socket, the arm at the tape mark, the LED ring in the groove, and the camera on top with the lens down.</p></div></li>
+        <li class="rv"><div class="n">07</div><div><h3>Pump, tubing, buffer cup</h3><p>Drop the pump motor down through the round hole. Run the tubes in the printed grooves to the chip’s inlet, and put the inlet tube in the buffer cup.</p></div></li>
+      </ol>
+
+      <h3 class="rv" style="font-size:clamp(24px,2.4vw,32px);margin:64px 0 10px">Print list</h3>
+      <p class="fine rv" style="margin:0 0 20px">Seven parts in PLA, in the colors we used.</p>
+      <div class="table-scroll rv">
+        <table class="mtable" id="printTable">
+          <caption class="sr-only">Printed parts and colors</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Part</th><th scope="col">Color</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div data-print-files="grid" class="rv" style="margin-top:24px"></div>
+      <p class="fine rv">The .gcode files are sliced for an Elegoo Neptune 4 Pro with PLA. For other printers, slice the .stl yourself.</p>
+
+      <h3 class="rv" style="font-size:clamp(24px,2.4vw,32px);margin:64px 0 10px">Upload the code and test it</h3>
+      <p class="rv" style="max-width:760px;color:var(--text)">Before power-on, slide the sled by hand to the end away from the chip. That spot is home (0 mm). Then upload the programs from the <a href="firmware.html">firmware page</a>, plug the ESP32 into a computer, open the <a href="dashboard.html">control panel</a>, and check that the temperature settles at 37 °C before you run anything wet.</p>
 
       <div class="next-cta">
         <h2>Next: the AI that watches the chip</h2>
@@ -206,8 +288,18 @@
 <script>
 (() => {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  document.querySelector('#deviceTable tbody').innerHTML = Parts.DEVICE.map((p, i) =>
-    `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td><b>${esc(p.name)}</b><small>${esc(p.note)}</small></td><td class="price${p.borrowed ? ' borrowed' : ''}">${Parts.priceText(p)}</td></tr>`).join('');
+  const sw = p => (p.colors || []).map(Parts.swatch).join('');
+  const colorNames = p => (p.colors || []).map(k => Parts.COLORS[k].label).join(', ');
+  const rows = list => list.map((p, i) =>
+    `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td><b>${p.colors ? `<span class="swatches">${sw(p)}</span>` : ''}${esc(p.name)}</b><small>${esc(p.note)}${p.colors ? `<span class="sr-only">. Colors: ${esc(colorNames(p))}</span>` : ''}</small></td><td class="price${p.borrowed ? ' borrowed' : p.price == null ? ' tbd' : ''}">${Parts.priceText(p)}</td></tr>`).join('');
+  document.querySelector('#deviceTable tbody').innerHTML = rows(Parts.DEVICE);
+  document.querySelector('#assayTable tbody').innerHTML = rows(Parts.ASSAY);
+  document.querySelector('#printTable tbody').innerHTML = Parts.PRINT_FILES.map((p, i) => {
+    const c = Parts.COLORS[p.color];
+    return `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td><b>${esc(p.label)}</b></td><td><span class="swatches">${Parts.swatch(p.color)}</span>${esc({ deck: 'Bright red', rail: 'Dark red (maroon)', black: 'Black', arm: 'Dark gray' }[p.color])} <small>${c.hex}</small></td></tr>`;
+  }).join('');
+  document.getElementById('colorLegend').innerHTML = Object.values(Parts.COLORS).map(c =>
+    `<li><i class="swatch" style="background:var(${c.css})" aria-hidden="true"></i>${esc(c.label)}</li>`).join('');
 
   const ITER = [
     ['The small-parts plate overflowed the print bed', 'Laid the parts out by hand.'],
