@@ -2,9 +2,9 @@
    To add a page to the header, add it to PAGES. */
 (() => {
   const PAGES = [
-    { href: 'hardware.html', label: 'Hardware' },
-    { href: 'ai.html', label: 'AI' },
     { href: 'dashboard.html', label: 'Dashboard' },
+    { href: 'ai.html', label: 'AI' },
+    { href: 'hardware.html', label: 'Hardware' },
     { href: 'firmware.html', label: 'Firmware' },
   ];
   // GitHub links are hidden while this is empty. Set it to the repository URL to show them again.
