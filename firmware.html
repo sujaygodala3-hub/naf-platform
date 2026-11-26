@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
+<meta name="description" content="Download the five Arduino programs for the machine and the camera board, and how to upload them to an ESP32-S3.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#B3122A">
+<script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow rise">Firmware</p>
+      <h1 class="rise" style="--d:.08s">The code on the boards</h1>
+      <p class="sub rise" style="--d:.16s">Five Arduino programs. Two run the finished machine, and three are tests we used while building it. Each download is a zip of one sketch folder.</p>
+      <p class="proj-name rise" style="--d:.2s">A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</p>
+    </div>
+  </section>
+
+  <!-- 01 DOWNLOADS -->
+  <section class="sec" id="downloads">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">01</span>Downloads</p>
+      <h2 class="rv">Pick a program</h2>
+      <p class="intro rv">There are two boards. The ESP32-S3 dev board is the brain in the box. The Freenove ESP32-S3 camera board sits on the arm.</p>
+      <div class="fw-grid">
+        <article class="fw-card rv">
+          <span class="main-tag">Runs the machine</span>
+          <h3>machine</h3>
+          <p>Runs the whole 23-step test, checks each step with the camera, and talks to the <a href="dashboard.html">control panel</a>.</p>
+          <p class="board">Board: <b>ESP32-S3 dev board</b> (the brain)</p>
+          <a class="btn btn-primary" href="downloads/machine.zip" download>Download machine.zip <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="fw-card rv">
+          <span class="main-tag">Runs the camera</span>
+          <h3>camera_brain</h3>
+          <p>Runs the AI model on the camera board, sends what it sees to the ESP32, and serves the live view over Wi-Fi.</p>
+          <p class="board">Board: <b>Freenove ESP32-S3 camera board</b> (the eyes)</p>
+          <a class="btn btn-primary" href="downloads/camera_brain.zip" download>Download camera_brain.zip <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="fw-card rv">
+          <h3>motor_test</h3>
+          <p>Slides the magnet sled 20 mm and back, then lets you move it or shake it from the Serial Monitor.</p>
+          <p class="board">Board: <b>ESP32-S3 dev board</b></p>
+          <a class="btn btn-ghost" href="downloads/motor_test.zip" download>Download motor_test.zip <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="fw-card rv">
+          <h3>camera_capture</h3>
+          <p>Live camera view in Chrome, with a button that saves labeled photos for training the AI.</p>
+          <p class="board">Board: <b>Freenove ESP32-S3 camera board</b></p>
+          <a class="btn btn-ghost" href="downloads/camera_capture.zip" download>Download camera_capture.zip <span aria-hidden="true">↓</span></a>
+        </article>
+        <article class="fw-card rv">
+          <h3>system_test</h3>
+          <p>Tests the button, the magnet and the camera link together. Press once for under the chip, again for home.</p>
+          <p class="board">Board: <b>ESP32-S3 dev board</b></p>
+          <a class="btn btn-ghost" href="downloads/system_test.zip" download>Download system_test.zip <span aria-hidden="true">↓</span></a>
+        </article>
+      </div>
+      <p class="callout warn rv" style="margin-top:30px">The Wi-Fi name and password in the camera programs ship as placeholders (<code>YourWiFi</code> and <code>YourPassword</code>). Type in your own before you upload. Use a 2.4 GHz network.</p>
+    </div>
+  </section>
+
+  <!-- 02 HOW TO UPLOAD -->
+  <section class="sec" id="upload" style="border-bottom:0">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">02</span>How to upload</p>
+      <h2 class="rv">From zip to board</h2>
+      <p class="intro rv">You only need to do steps 1 to 4 once.</p>
+      <ol class="howto">
+        <li class="rv">Install the <b>Arduino IDE</b>.</li>
+        <li class="rv">Open <b>Settings</b> and add this to <b>Additional boards manager URLs</b>:<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
+        <li class="rv">Open <b>Boards Manager</b>, search for <b>esp32</b>, and install <b>esp32 by Espressif</b>.</li>
+        <li class="rv">Open <b>Library Manager</b> and install <b>Adafruit NeoPixel</b> and <b>TensorFlowLite_ESP32</b>.</li>
+        <li class="rv">Unzip a download and open the <code>.ino</code> file inside. Keep every file in that folder together. For <code>camera_brain</code>, that includes <code>model_data.h</code>.</li>
+        <li class="rv">Pick <b>Tools &gt; Board &gt; ESP32S3 Dev Module</b> and the right port, then use the settings below.</li>
+        <li class="rv">Click <b>Upload</b>. Open the Serial Monitor at <b>115200</b> baud to see what it says. Close the Serial Monitor before you use the <a href="dashboard.html">control panel</a>, since only one program can use the port.</li>
+      </ol>
+
+      <h3 class="rv" style="font-size:clamp(24px,2.4vw,32px);margin:56px 0 18px">Board settings</h3>
+      <div class="table-scroll rv">
+        <table class="mtable settings">
+          <caption class="sr-only">Arduino board settings for each board</caption>
+          <thead><tr><th scope="col">Setting</th><th scope="col">ESP32-S3 dev board</th><th scope="col">Camera board</th></tr></thead>
+          <tbody>
+            <tr><td>Board</td><td>ESP32S3 Dev Module</td><td>ESP32S3 Dev Module</td></tr>
+            <tr><td>PSRAM</td><td>Default</td><td><b>OPI PSRAM</b></td></tr>
+            <tr><td>Flash Size</td><td>Default</td><td><b>8MB</b></td></tr>
+            <tr><td>Partition Scheme</td><td>Default</td><td><b>8M with spiffs</b></td></tr>
+            <tr><td>Libraries</td><td>Adafruit NeoPixel (for <code>machine</code>)</td><td>TensorFlowLite_ESP32 (for <code>camera_brain</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine rv">Before you power on the machine, slide the sled by hand to the end away from the chip. That spot is home (0 mm).</p>
+
+      <div class="next-cta">
+        <h2>Uploaded? Plug it in.</h2>
+        <a class="btn btn-primary" href="dashboard.html">Open the control panel <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="site.js"></script>
+</body>
+</html>

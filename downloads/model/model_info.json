@@ -1,0 +1,27 @@
+{
+ "test_acc_keras": 0.9875,
+ "test_acc_int8": 0.9833333333333333,
+ "size_kb": 93.2421875,
+ "input": [
+  1,
+  96,
+  96,
+  3
+ ],
+ "in_q": [
+  1.0,
+  -128.0
+ ],
+ "out_q": [
+  0.00390625,
+  -128.0
+ ],
+ "labels": [
+  "beads_pelleted",
+  "beads_spread",
+  "bubble",
+  "chip_dry",
+  "empty_pocket",
+  "well_filled"
+ ]
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
+<meta name="description" content="The small AI model on the camera board: the six chip stages it recognizes, its practice results on computer-drawn images, the model card and downloads.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#B3122A">
+<script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="eyebrow rise">The AI</p>
+      <h1 class="rise" style="--d:.08s">A small model that watches the chip</h1>
+      <p class="sub rise" style="--d:.16s">The camera board runs a tiny image model on itself. Every moment it looks at the chip and names one of six stages. The machine uses that answer to decide if a step worked before it moves on.</p>
+      <p class="proj-name rise" style="--d:.2s">A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</p>
+      <p class="status-line rise" style="--d:.22s"><i aria-hidden="true"></i>Research prototype. Not a diagnostic device.</p>
+      <div class="hero-meta rise" style="--d:.26s">
+        <div><b>6</b><span>stages it recognizes</span></div>
+        <div><b>96 x 96</b><span>color input</span></div>
+        <div><b>93 KB</b><span>int8 model</span></div>
+        <div><b>Pending</b><span>real-device accuracy</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 STAGES -->
+  <section class="sec" id="stages">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">01</span>What it looks for</p>
+      <h2 class="rv">Six stages</h2>
+      <p class="intro rv">Each answer comes with a confidence. The machine only trusts an answer when the model is at least 70% sure.</p>
+      <ul class="stages">
+        <li class="rv"><code>empty_pocket</code><p>No chip in the pocket yet.</p></li>
+        <li class="rv"><code>chip_dry</code><p>The chip is in place, but the well is still dry.</p></li>
+        <li class="rv"><code>well_filled</code><p>Liquid fills the well, with no bubble.</p></li>
+        <li class="rv"><code>bubble</code><p>An air bubble is in the well. The machine asks you to tap it out.</p></li>
+        <li class="rv"><code>beads_spread</code><p>The beads are mixed through the liquid.</p></li>
+        <li class="rv"><code>beads_pelleted</code><p>The magnet has pulled the beads into a tight pellet.</p></li>
+      </ul>
+      <p class="fine rv">How it is used: after you add a liquid, the machine waits for <code>well_filled</code>. After the magnet moves under the chip, it waits for <code>beads_pelleted</code>. If the camera can't confirm within 20 seconds, the machine asks you to check by eye.</p>
+    </div>
+  </section>
+
+  <!-- 02 PRACTICE RESULTS -->
+  <section class="sec" id="results">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">02</span>Practice results</p>
+      <h2 class="rv">How it did on practice images</h2>
+      <p class="intro rv">We trained the first version on 1,200 computer-drawn practice images of the chip, so we could build and test the whole pipeline before the real camera was mounted. 240 of those images were held back and only used once, for the test.</p>
+      <p class="practice-label rv">Practice images (computer-drawn). Real-device accuracy: pending.</p>
+      <button type="button" class="zoomable rv" data-zoom="images/practice_model_results.jpg">
+        <figure class="media"><div class="frame"><img src="images/practice_model_results.jpg" width="1600" height="640" loading="lazy" decoding="async" alt="Two charts from the practice model. Left: training and validation accuracy rising to about 1.0 over 30 epochs. Right: confusion matrix on 240 held-out practice images. Every class is 40 out of 40 correct except bubble, where 37 are correct and 3 were called well_filled."></div></figure>
+        <span class="hint">Training curve and confusion matrix. Click to see full size</span>
+      </button>
+      <div class="stat-row rv">
+        <div><b>98.8%</b><span>practice test, 237 of 240</span></div>
+        <div><b>98.3%</b><span>practice test, after int8</span></div>
+        <div><b>3</b><span>mistakes: bubble called well_filled</span></div>
+        <div><b>Pending</b><span>accuracy on real chip photos</span></div>
+      </div>
+      <p class="fine rv">These numbers only show the training code and the on-board model work. They do not show how well it sees a real chip. Computer-drawn images are cleaner and more alike than real photos, so we expect real accuracy to be lower at first.</p>
+    </div>
+  </section>
+
+  <!-- 03 MODEL CARD -->
+  <section class="sec" id="card">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">03</span>Model card</p>
+      <h2 class="rv">The details</h2>
+      <p class="intro rv">From <code>model_info.json</code>, written by the training script.</p>
+      <div class="table-scroll rv">
+        <table class="mtable mcard">
+          <caption class="sr-only">Model card</caption>
+          <tbody>
+            <tr><th scope="row">Task</th><td>Pick one of six chip stages from one camera frame</td></tr>
+            <tr><th scope="row">Input</th><td>96 x 96 color image (1 x 96 x 96 x 3), int8, pixel value minus 128</td></tr>
+            <tr><th scope="row">Network</th><td>Small depthwise-separable CNN built from scratch: one 3x3 conv (16 filters), six depthwise-separable blocks (32, 64, 64, 128, 128, 128), global average pooling, dropout, softmax. Not MobileNetV2 transfer learning.</td></tr>
+            <tr><th scope="row">Output</th><td>6 int8 scores. Probability = (score + 128) / 256</td></tr>
+            <tr><th scope="row">Labels</th><td><code>beads_pelleted</code>, <code>beads_spread</code>, <code>bubble</code>, <code>chip_dry</code>, <code>empty_pocket</code>, <code>well_filled</code></td></tr>
+            <tr><th scope="row">Size</th><td>93.2 KB, int8 quantized</td></tr>
+            <tr><th scope="row">Runs on</th><td>The Freenove ESP32-S3 camera board, with TensorFlow Lite for Microcontrollers</td></tr>
+            <tr><th scope="row">Training data</th><td>1,200 computer-drawn practice images: 960 for training and validation (80/20 split), 240 held out for the test</td></tr>
+            <tr><th scope="row">Training</th><td>Up to 30 epochs, Adam, early stopping. Random flips, small rotations, brightness and contrast changes.</td></tr>
+            <tr><th scope="row">Practice test accuracy</th><td>98.8% (237/240), 98.3% after int8. <span class="pending">Practice images (computer-drawn). Real-device accuracy: pending.</span></td></tr>
+            <tr><th scope="row">Real-device accuracy</th><td><span class="pending">Pending</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 NEXT STEP -->
+  <section class="sec" id="next">
+    <div class="wrap">
+      <div class="next-box rv">
+        <p class="eyebrow" style="color:#F3A3AF">Next step</p>
+        <h3>Retrain on real photos</h3>
+        <ol>
+          <li>Take photos with the real camera on the arm, under the LED ring, for each of the six stages.</li>
+          <li>Retrain the same model on those photos.</li>
+          <li>Test it on photos taken on a separate day, that it never saw in training.</li>
+          <li>Post that number here, in place of Pending.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 DOWNLOADS -->
+  <section class="sec" id="downloads" style="border-bottom:0">
+    <div class="wrap">
+      <p class="eyebrow rv"><span class="n">04</span>Downloads</p>
+      <h2 class="rv">Get the model</h2>
+      <p class="practice-label rv">Practice images (computer-drawn). Real-device accuracy: pending.</p>
+      <div class="files">
+        <a class="file-card rv" href="downloads/model/chip_stage_int8.tflite" download><b>The model</b><code>chip_stage_int8.tflite</code><span>93 KB, int8, for TensorFlow Lite</span><span class="go">Download ↓</span></a>
+        <a class="file-card rv" href="downloads/model/labels.txt" download><b>Labels</b><code>labels.txt</code><span>The six stage names, in output order</span><span class="go">Download ↓</span></a>
+        <a class="file-card rv" href="downloads/model/train_model.py" download><b>Training script</b><code>train_model.py</code><span>Python, TensorFlow and scikit-learn</span><span class="go">Download ↓</span></a>
+      </div>
+      <p class="fine rv">The same model is built into the camera firmware as <code>model_data.h</code>. Get it from the <a href="firmware.html">firmware page</a>.</p>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="site.js"></script>
+</body>
+</html>

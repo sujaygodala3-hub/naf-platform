@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[PROJECT NAME] | A self-checking microfluidic EV assay</title>
-<meta name="description" content="A low-cost, 3D printed device that runs a breast-duct extracellular vesicle assay by itself. An AI camera watches every step, and the device acts on what it sees. Research prototype, not a diagnosis.">
+<title>A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
+<meta name="description" content="A low-cost, 3D printed device that runs a breast-duct extracellular vesicle assay by itself. An AI camera watches every step, and the device acts on what it sees. Research prototype. Not a diagnostic device.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#B3122A">
 <meta property="og:type" content="website">
-<meta property="og:title" content="A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection">
+<meta property="og:title" content="A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling">
 <meta property="og:description" content="A 3D printed, self-checking EV assay. Sense, decide, act. Research prototype.">
 <script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <body>
 
 <div class="announce" id="announce">
-  <span class="dot"></span>Research prototype. No human samples have been tested. <a href="#safety">Read the safety notes →</a>
+  <span class="dot"></span>Research prototype. Not a diagnostic device. No patient samples. <a href="#safety">Read the safety notes →</a>
   <button type="button" aria-label="Dismiss" onclick="this.parentElement.remove()">×</button>
 </div>
 
@@ -42,7 +42,7 @@
         <dl class="hero2-stats rise" style="--d:.32s">
           <div><dt>Build cost</dt><dd data-build-cost>TBD</dd></div>
           <div><dt>Printed parts</dt><dd>7</dd></div>
-          <div><dt>Open source</dt><dd>CAD + code</dd></div>
+          <div><dt>Camera AI model</dt><dd>93 KB</dd></div>
           <div><dt>Physical AI</dt><dd>On device</dd></div>
         </dl>
       </div>
@@ -92,6 +92,21 @@
     </div>
   </div>
 
+  <!-- LATEST PROGRESS -->
+  <section class="latest" id="latest">
+    <div class="wrap">
+      <p class="eyebrow rv">Latest progress · November 2026</p>
+      <h2 class="rv">The magnet moves, the camera sees, the AI runs.</h2>
+      <p class="rv" style="max-width:760px;color:var(--text);margin:0">The magnet sled now slides under the chip on command, the camera streams a sharp view of the chip over Wi-Fi, and a first AI model runs on the camera board. The pump, heater and LED ring arrive in early December.</p>
+      <div class="latest-grid">
+        <a class="rv" href="hardware.html"><b>Hardware</b><span>Every part with prices, what is inside the box, and ten fixes along the way.</span><em>See the build →</em></a>
+        <a class="rv" href="ai.html"><b>AI</b><span>Six chip stages, the model card, and practice results labeled as practice.</span><em>Read about the AI →</em></a>
+        <a class="rv" href="dashboard.html"><b>Control panel</b><span>Start a test, answer prompts and watch it live. Try it with the simulator.</span><em>Open the control panel →</em></a>
+        <a class="rv" href="firmware.html"><b>Firmware</b><span>Five Arduino programs for the two boards, and how to upload them.</span><em>Get the code →</em></a>
+      </div>
+    </div>
+  </section>
+
   <!-- 01 IN ACTION -->
   <section class="action" id="action">
     <div class="wrap">
@@ -103,12 +118,12 @@
         <p class="rv">The whole device fits in a printed box. A deck on top holds the cartridge, a magnet drive slides underneath it, and the camera looks down from its arm.</p>
       </div>
       <div class="action-grid">
-        <figure class="media rv" data-file="preview.png" style="--ar:16/10">
-          <div class="frame" data-file="preview.png"><img src="images/preview.png" alt="Render of the assembled device: the printed box with the top deck and cartridge pocket, the camera post and arm with the camera and LED ring over the chip, and the magnet sled on its rails driven by a small stepper motor" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+        <figure class="media rv" data-file="preview.jpg" style="--ar:16/10">
+          <div class="frame" data-file="preview.jpg"><img src="images/preview.jpg" width="1600" height="560" decoding="async" alt="Render of the assembled device: the printed box with the top deck and cartridge pocket, the camera post and arm with the camera and LED ring over the chip, and the magnet sled on its rails driven by a small stepper motor" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
           <figcaption><b>The assembled device</b><span>The full build, with the magnet drive that moves beads under the chip.</span></figcaption>
         </figure>
-        <figure class="media rv" data-file="how_it_connects.png" style="--ar:16/10">
-          <div class="frame" data-file="how_it_connects.png"><img src="images/how_it_connects.png" alt="Inside view of the device showing how the ESP32, stepper motor, heater, temperature sensor, potentiostat and camera connect inside the printed box" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+        <figure class="media rv" data-file="how_it_connects.jpg" style="--ar:16/10">
+          <div class="frame" data-file="how_it_connects.jpg"><img src="images/how_it_connects.jpg" width="1600" height="1045" decoding="async" alt="Labeled render with the top plate lifted off the box: the AI camera on its arm sends what it sees down a wire to the ESP32, which drives the motor that slides the magnet under the chip and the heater switch, with a wire from the electrode to the potentiostat" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
           <figcaption><b>How it connects</b><span>Inside the box: the electronics that run the protocol and read the chip.</span></figcaption>
         </figure>
       </div>
@@ -152,7 +167,7 @@
 
       <div class="stack" id="stack">
         <button type="button" class="layer" style="z-index:4;--f:#FFFFFF;--s:#D9C9CC;--t:#F4EEEF;--c:#121011"
-          data-title="AI camera" data-tag="1" data-text="An OpenMV camera and an LED ring sit on a printed post and arm, looking straight down at the chip. The vision model runs on the camera itself and reports three things: bubbles, where the fluid is, and whether the beads have pelleted.">
+          data-title="AI camera" data-tag="1" data-text="A Freenove ESP32-S3 camera board and an LED ring sit on a printed post and arm, looking straight down at the chip. A small AI model runs on the camera board itself and names one of six stages, like well_filled, bubble or beads_pelleted.">
           <span class="top"></span><span class="side"></span>
           <span class="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6H8l1.5-2h5L16 6h2.5A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>AI camera</span>
         </button>
@@ -177,8 +192,8 @@
 
   <section class="exploded" aria-label="Exploded view">
     <div class="wrap">
-      <figure class="media rv" data-file="what_goes_where.png" style="--ar:16/9">
-        <div class="frame" data-file="what_goes_where.png"><img src="images/what_goes_where.png" alt="Exploded view of the device: camera arm and camera post at the top, the top deck with the cartridge pocket, the magnet sled with rack, pinion and rail block, and the electronics tray at the bottom" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+      <figure class="media rv" data-file="what_goes_where.jpg" style="--ar:16/9">
+        <div class="frame" data-file="what_goes_where.jpg"><img src="images/what_goes_where.jpg" width="1600" height="1512" decoding="async" alt="Exploded view of the device from top to bottom: AI camera, camera arm, LED ring, camera post, top plate with the heater film, magnet, magnet sled, rail block, gear and stepper motor, and the electronics box" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
         <figcaption><b>What goes where</b><span>The same four layers, pulled apart.</span></figcaption>
       </figure>
     </div>
@@ -199,44 +214,43 @@
         <article class="rv" tabindex="0">
           <div class="k">01</div>
           <h3>Sense</h3>
-          <p>The camera looks at the chip and answers three questions, each with a confidence score.</p>
-          <ul><li>Is there a bubble?</li><li>Is the channel filled or empty?</li><li>Are the beads spread out or pelleted?</li></ul>
-          <div class="msg">{"bubble": 0.02, "beads": "pelleted",
- "fluid": "filled", "conf": 0.93}</div>
+          <p>The camera looks at the chip, and the AI on the camera board names the stage it sees, with a confidence.</p>
+          <ul><li>Is the well filled, or is there a bubble?</li><li>Is the chip dry, or the pocket empty?</li><li>Are the beads spread out or pelleted?</li></ul>
+          <div class="msg">CHK well_filled 0.91</div>
         </article>
         <article class="rv" tabindex="0">
           <div class="k">02</div>
           <h3>Decide</h3>
           <p>The ESP32 knows what each step should look like when it is done, and compares that to what the camera reported.</p>
-          <ul><li>Does it match, with enough confidence?</li><li>Is the chip holding 37 °C?</li><li>How many tries has this step had?</li></ul>
-          <div class="msg">step: pellet
-need: beads == pelleted  ✓</div>
+          <ul><li>Is it the stage this step needs?</li><li>Is the AI at least 70% sure?</li><li>Has it waited more than 20 seconds?</li></ul>
+          <div class="msg">need: beads_pelleted
+saw:  beads_pelleted 91%  ✓</div>
         </article>
         <article class="rv" tabindex="0">
           <div class="k">03</div>
           <h3>Act</h3>
-          <p>Then it does something physical: moves the magnet sled, adjusts the heater, starts the potentiostat, or repeats the step.</p>
-          <ul><li>Passed: go to the next step</li><li>Failed: try the step again</li><li>Keeps failing: stop and flag the run</li></ul>
-          <div class="msg">next → wash_1</div>
+          <p>Then it does something physical: moves the magnet sled, holds the heater at 37 °C, or asks you to step in.</p>
+          <ul><li>Confirmed: go to the next step</li><li>Not yet: keep waiting and looking</li><li>Still unsure: ask you to check by eye</li></ul>
+          <div class="msg">STEP 4 of 23: wash buffer (wash 1)</div>
         </article>
       </div>
 
       <div class="protocol">
         <h3 class="rv">The protocol, and what the camera has to see</h3>
-        <p class="rv">The ESP32 runs these steps in order. Each one has a check, and it only moves on when the check passes.</p>
+        <p class="rv">The ESP32 runs 23 small steps in this order. You add each liquid with a pipette when it asks, and the camera checks the result.</p>
         <ol class="gates">
-          <li class="rv"><b>Prime</b><span>Channel filled, no bubble</span></li>
-          <li class="rv"><b>Load</b><span>Sample reaches the chamber</span></li>
-          <li class="rv"><b>Capture</b><span>Held at 37 °C while beads bind EVs</span></li>
-          <li class="rv"><b>Pellet</b><span>Beads pulled into a pellet</span></li>
-          <li class="rv"><b>Wash ×3</b><span>Pellet stays put, fresh buffer in</span></li>
-          <li class="rv"><b>Enzyme label</b><span>Chamber filled, no bubble</span></li>
-          <li class="rv"><b>Wash</b><span>Beads pelleted again</span></li>
-          <li class="rv"><b>Substrate</b><span>Chamber filled, no bubble</span></li>
-          <li class="rv"><b>Measure</b><span>Signal model accepts the curve</span></li>
-          <li class="rv"><b>Done</b><span>Reading, quality flag and confidence</span></li>
+          <li class="rv"><b>Sample + beads</b><span>Camera sees well_filled</span></li>
+          <li class="rv"><b>Capture</b><span>30 min at 37 °C with mixing</span></li>
+          <li class="rv"><b>Pellet</b><span>Camera sees beads_pelleted</span></li>
+          <li class="rv"><b>Wash ×3</b><span>Add buffer, mix, pellet, remove</span></li>
+          <li class="rv"><b>Enzyme label</b><span>Camera sees well_filled</span></li>
+          <li class="rv"><b>Label</b><span>30 min at 37 °C with mixing</span></li>
+          <li class="rv"><b>Pellet</b><span>Camera sees beads_pelleted</span></li>
+          <li class="rv"><b>Wash ×2</b><span>Add buffer, mix, pellet, remove</span></li>
+          <li class="rv"><b>Substrate</b><span>Camera sees well_filled</span></li>
+          <li class="rv"><b>Measure</b><span>Potentiostat reading</span></li>
         </ol>
-        <p class="fail-rule rv"><b>When a step keeps failing,</b> the device stops and marks the run unreliable. A run it can’t trust gives no number at all, instead of a wrong one.</p>
+        <p class="fail-rule rv"><b>When the camera can’t confirm a step,</b> the machine stops and asks you to check by eye. It never guesses its way past a step.</p>
       </div>
     </div>
   </section>
@@ -246,19 +260,20 @@ need: beads == pelleted  ✓</div>
     <div class="wrap">
       <div class="ai-head">
         <p class="eyebrow rv"><span class="n">05</span>The AI, measured honestly</p>
-        <h2 class="rv">Two small models.<br>No scores yet.</h2>
-        <p class="rv">We will only post numbers we have measured on data the models never saw during training. Until then, every score below stays blank.</p>
+        <h2 class="rv">Two small models.<br>No real scores yet.</h2>
+        <p class="rv">We will only post real numbers we have measured on data the models never saw during training. Until then they say Pending.</p>
       </div>
       <div class="models">
         <article class="model rv">
           <div class="tag">Model 1 · On the camera</div>
           <h3>Vision model</h3>
-          <p>Trained in Edge Impulse on photos of our own chip, under our own LED ring. It runs on the OpenMV camera and sends its answers to the ESP32.</p>
-          <div class="classes"><span>Bubble / no bubble</span><span>Beads spread / pelleted</span><span>Channel filled / empty</span></div>
+          <p>A small 93 KB model that runs on the camera board and sends its answers to the ESP32. The first version was trained on computer-drawn practice images. Next, we retrain it on real photos from the camera on the arm.</p>
+          <div class="classes"><span>empty_pocket</span><span>chip_dry</span><span>well_filled</span><span>bubble</span><span>beads_spread</span><span>beads_pelleted</span></div>
           <dl>
-            <div><dt>Accuracy on held-out photos</dt><dd>—<small>Not measured yet</small></dd></div>
-            <div><dt>Photos in the training set</dt><dd>—<small>Collecting</small></dd></div>
+            <div><dt>Accuracy on real held-out photos</dt><dd>Pending<small>Needs real photos</small></dd></div>
+            <div><dt>Practice-image test</dt><dd>98.8%<small>Practice images (computer-drawn). Real-device accuracy: pending.</small></dd></div>
           </dl>
+          <a class="link-arrow" href="ai.html" style="margin-top:18px;font-size:16px">More about the model <span aria-hidden="true">→</span></a>
         </article>
         <article class="model rv">
           <div class="tag">Model 2 · On the signal</div>
@@ -266,12 +281,12 @@ need: beads == pelleted  ✓</div>
           <p>Checks each potentiostat curve for noise or electrode fouling before it counts. Curves that pass are turned into a reading with a calibration curve.</p>
           <div class="classes"><span>Clean curve</span><span>Noisy</span><span>Fouled electrode</span><span>Calibration</span></div>
           <dl>
-            <div><dt>Bad curves caught</dt><dd>—<small>Not measured yet</small></dd></div>
-            <div><dt>Calibration fit</dt><dd>—<small>Needs reference EVs</small></dd></div>
+            <div><dt>Bad curves caught</dt><dd>Pending<small>Not measured yet</small></dd></div>
+            <div><dt>Calibration fit</dt><dd>Pending<small>Needs reference EVs</small></dd></div>
           </dl>
         </article>
       </div>
-      <p class="ai-note rv" style="max-width:760px">These are the numbers we plan to report. A dash means we don’t have it yet.</p>
+      <p class="ai-note rv" style="max-width:760px">These are the numbers we plan to report. Pending means we don’t have it yet.</p>
     </div>
   </section>
 
@@ -286,14 +301,14 @@ need: beads == pelleted  ✓</div>
           <div class="cost rv">
             <div class="label">Total build cost</div>
             <div class="big" data-build-cost>TBD</div>
-            <div class="note">We’ll post the total once every part has a receipt. Not counting the 3D printer, computer or assay reagents.</div>
+            <div class="note">Prices paid or listed in November 2026, before tax. Not counting the 3D printer, the computer, the borrowed potentiostat or the assay reagents. Commercial lab automation for this kind of assay costs thousands of dollars.</div>
           </div>
         </div>
         <div class="rv">
           <table class="parts" id="partsTable"><caption class="sr-only">Device parts</caption></table>
           <p class="credit dl-inline" data-print-files="inline"></p>
           <p class="credit">The .gcode files are sliced for an Elegoo Neptune 4 Pro with PLA. For other printers, slice the .stl yourself.</p>
-          <a class="link-arrow" href="build.html" style="margin-top:26px">Read the full build guide <span aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="hardware.html" style="margin-top:26px">See every part and where it goes <span aria-hidden="true">→</span></a>
         </div>
       </div>
       <figure class="media rv" data-file="assembly_steps.png" style="--ar:16/9;margin-top:80px">
@@ -320,12 +335,12 @@ need: beads == pelleted  ✓</div>
   <section class="safety" id="safety" data-header="dark">
     <div class="wrap">
       <p class="eyebrow"><span class="n">08</span>Safety and limits</p>
-      <blockquote class="rv">This is a research prototype. It is not a medical device, and nothing it measures is a diagnosis.</blockquote>
+      <blockquote class="rv">Research prototype. Not a diagnostic device. Nothing it measures is a diagnosis.</blockquote>
       <div class="safety-grid four">
         <div class="rv"><b>No human samples</b><p>We have not tested any human samples. All testing uses reference EVs and spiked buffer.</p></div>
         <div class="rv"><b>Approval comes first</b><p>Any work with human samples would need IRB and SRC approval before it starts.</p></div>
         <div class="rv"><b>Not a diagnosis</b><p>A reading is a lab measurement for research. It can’t tell anyone whether they have cancer.</p></div>
-        <div class="rv"><b>Bad runs say so</b><p>When a step can’t be confirmed, the run is flagged unreliable instead of giving a number.</p></div>
+        <div class="rv"><b>Unsure means ask</b><p>When the camera can’t confirm a step, the machine stops and asks a person to check by eye.</p></div>
       </div>
     </div>
   </section>
@@ -416,7 +431,7 @@ need: beads == pelleted  ✓</div>
 
   /* parts table */
   document.getElementById('partsTable').insertAdjacentHTML('beforeend', '<tbody>' + Parts.DEVICE.map((p, i) =>
-    `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td class="what"><b>${esc(p.name)}</b><span>${esc(p.note)}</span></td><td class="price">${p.price == null ? 'TBD' : '$' + p.price}</td></tr>`).join('') + '</tbody>');
+    `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td class="what"><b>${esc(p.name)}</b><span>${esc(p.note)}</span></td><td class="price">${Parts.priceText(p)}</td></tr>`).join('') + '</tbody>');
 
   /* stack: scroll-driven layer selection */
   const sec = document.querySelector('.stack-sec');
@@ -477,11 +492,11 @@ need: beads == pelleted  ✓</div>
       text: 'All seven parts printed in PLA and put together: tray, deck, rail block, magnet sled, pinion, camera post and camera arm.',
       stats: [['Printed parts', '7'], ['Material', 'PLA'], ['Printer', 'Neptune 4 Pro']] },
     { title: 'Electronics wired', status: 'next', goals: true,
-      text: 'Wire the ESP32 to the stepper, heater, temperature sensor, camera and potentiostat, and run the protocol with no fluid in the chip.',
-      stats: [['', 'Hold the chip at 37 °C'], ['', 'Sled moves on command'], ['', 'Camera messages reach the ESP32']] },
-    { title: 'Camera model trained', status: 'goal', goals: true,
-      text: 'Train the vision model in Edge Impulse on photos of our own chip, then test it on photos it has never seen.',
-      stats: [['', 'Bubble, beads and fluid classes'], ['', 'Test on held-out photos'], ['', 'Post the real accuracy']] },
+      text: 'The magnet sled already moves under the chip on command (35 mm from home), the camera streams over Wi-Fi, and the camera link is wired. Next: the heater, pump and LED ring, then a full dry run.',
+      stats: [['', 'Hold the chip at 37 °C'], ['', 'Pump fills the washes'], ['', 'Full run with no fluid']] },
+    { title: 'Camera model trained on real photos', status: 'goal', goals: true,
+      text: 'A practice model trained on computer-drawn images already runs on the camera board. Next, retrain it on real photos from the camera on the arm and test it on photos from a separate day.',
+      stats: [['', 'Six chip stages'], ['', 'Test on a separate day'], ['', 'Post the real accuracy']] },
     { title: 'First assay on reference EVs', status: 'goal', goals: true,
       text: 'Run the full protocol, start to finish, on reference EVs at normal volume, with the camera checking every step.',
       stats: [['', 'Complete runs, start to finish'], ['', 'Signal above a blank'], ['', 'Repeatable from run to run']] },
@@ -519,7 +534,7 @@ need: beads == pelleted  ✓</div>
       <p>${esc(st.text)}</p>
       <dl class="j-stats${st.goals ? ' goals' : ''}">${st.stats.map(([k, v]) => st.goals
         ? `<div><dt><span class="goal-tag">Goal</span></dt><dd>${esc(v)}</dd></div>`
-        : `<div><dt>${esc(k)}</dt><dd class="${v ? '' : 'blank'}">${v ? esc(v) : '—'}</dd></div>`).join('')}</dl>`;
+        : `<div><dt>${esc(k)}</dt><dd class="${v ? '' : 'blank'}">${v ? esc(v) : 'Pending'}</dd></div>`).join('')}</dl>`;
     jCard.classList.add('show');
   }
   function journeyScroll() {

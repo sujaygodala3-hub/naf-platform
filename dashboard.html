@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard | [PROJECT NAME]</title>
-<meta name="description" content="Live dashboard for the microfluidic EV assay platform. Connect the device over USB in Chrome, or play a simulated run.">
+<title>Dashboard | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
+<meta name="description" content="Control panel for the machine. Connect over USB in Chrome or Edge to start a test, answer its prompts and watch temperature and camera checks live, or play a simulated run.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#B3122A">
 <script>try{var p=JSON.parse(localStorage.getItem('naf:a11y'))||{},c=document.documentElement.classList;p.hc&&c.add('hc');p.lg&&c.add('lg');p.rm&&c.add('rm')}catch(e){}</script>
@@ -20,89 +20,116 @@
 <main id="main">
   <section class="dash-hero">
     <div class="wrap">
-      <p class="eyebrow rise">Live dashboard</p>
-      <h1 class="rise" style="--d:.08s">Watch a run, step by step</h1>
-      <p class="sub rise" style="--d:.16s">Plug the device into this computer with a USB cable and connect, or play a simulated run to see how the dashboard works without a device.</p>
+      <p class="eyebrow rise">Control panel</p>
+      <h1 class="rise" style="--d:.08s">Run the machine</h1>
+      <p class="sub rise" style="--d:.16s">Plug the machine into this computer with a USB cable and connect. Then start a test, answer its prompts, and watch each step. No machine? Leave Simulator on to try it.</p>
+      <p class="status-line rise" style="--d:.2s"><i aria-hidden="true"></i>Research prototype. Not a diagnostic device.</p>
       <div class="dash-bar rise" style="--d:.24s">
-        <button class="btn btn-primary" type="button" id="connectBtn">Connect device</button>
-        <label class="sr-only" for="baud">Baud rate</label>
-        <select id="baud" aria-label="Baud rate">
-          <option value="115200" selected>115200 baud</option>
-          <option value="57600">57600 baud</option>
-          <option value="9600">9600 baud</option>
-        </select>
+        <button class="btn btn-primary" type="button" id="connectBtn">Connect machine</button>
         <button class="btn btn-ghost" type="button" id="disconnectBtn" hidden>Disconnect</button>
-        <button class="btn btn-ghost" type="button" id="demoBtn">Run demo</button>
-        <button class="btn btn-ghost" type="button" id="stopBtn" hidden>Stop demo</button>
-        <span class="conn" id="conn" role="status"><i></i><span>Not connected</span></span>
+        <label class="switch"><input type="checkbox" id="simToggle" checked><span class="ui" aria-hidden="true"></span><span>Simulator</span></label>
+        <span class="conn sim" id="conn" role="status"><i></i><span>Simulated</span></span>
       </div>
-      <p class="notice" id="noSerial" hidden>This browser can’t talk to USB devices. To connect the device, open this page in Chrome or Edge on a computer. You can still play the simulated run here.</p>
-      <p class="notice info" id="serialHint" hidden></p>
+      <p class="notice" id="noSerial" hidden>Connecting to the machine needs Chrome or Edge on a computer. This browser can’t talk to USB devices. You can still use the simulator here.</p>
+      <div class="err-banner" id="errBanner" role="alert" hidden><span id="errText"></span><button type="button" id="errClose">Dismiss</button></div>
     </div>
   </section>
 
-  <div class="sim-banner" id="simBanner" hidden><div><i aria-hidden="true"></i>Simulated data · no device connected</div></div>
+  <div class="sim-banner" id="simBanner"><div><i aria-hidden="true"></i>Simulated · no machine connected</div></div>
 
   <div class="wrap">
     <div class="dash">
-      <section class="panel p-steps" aria-labelledby="stepsH">
-        <h2 id="stepsH">Protocol <small id="stepNow">Waiting for a run</small></h2>
-        <ol class="timeline" id="timeline"></ol>
-      </section>
-
-      <section class="panel p-cam" aria-labelledby="camH">
-        <h2 id="camH">Camera <small>What the camera sees on the chip</small></h2>
-        <div class="cams">
-          <div class="cam"><div class="lab">Bubble</div><div class="val" id="camBubble">—</div><div class="bar" id="barBubble"><i></i></div><div class="conf"><span>Confidence</span><span id="confBubble">—</span></div></div>
-          <div class="cam"><div class="lab">Beads</div><div class="val" id="camBeads">—</div><div class="bar" id="barBeads"><i></i></div><div class="conf"><span>Confidence</span><span id="confBeads">—</span></div></div>
-          <div class="cam"><div class="lab">Fluid</div><div class="val" id="camFluid">—</div><div class="bar" id="barFluid"><i></i></div><div class="conf"><span>Confidence</span><span id="confFluid">—</span></div></div>
+      <section class="panel p-progress" aria-labelledby="progH">
+        <h2 id="progH">Progress <span class="state-pill" id="statePill">Idle</span></h2>
+        <div class="stepline">
+          <div><div class="num" id="stepNum">Not started</div><div class="name" id="stepName">Press Start to begin a test.</div></div>
+        </div>
+        <div class="segbar" id="segbar" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0"></div>
+        <div class="seglegend"><span>Sample</span><span>Washes</span><span>Label</span><span>Measure</span></div>
+        <div class="controls" role="group" aria-label="Machine controls">
+          <button class="btn btn-primary" type="button" id="startBtn">Start</button>
+          <button class="btn btn-ghost" type="button" id="doneBtn">Done</button>
+          <button class="btn btn-stop" type="button" id="stopBtn" hidden>Stop</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button class="btn btn-ghost" type="button" id="homeBtn">Magnet home</button>
+          <button class="btn btn-ghost" type="button" id="underBtn">Magnet under chip</button>
+          <button class="btn btn-ghost" type="button" id="statusBtn">Status</button>
         </div>
       </section>
 
-      <section class="panel p-result" aria-labelledby="resH">
-        <h2 id="resH">Result <small id="resSrc"></small></h2>
-        <div class="result">
-          <div class="big blank" id="resVal">—</div>
-          <span class="qual none" id="resQual">No result yet</span>
-          <div class="conf" style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>Confidence</span><span id="resConf">—</span></div>
-          <div class="bar" id="barRes"><i></i></div>
-          <p class="fine" id="resNote" style="margin:0">A reading appears only when the run passes every check.</p>
-          <div class="disclaim">Research prototype. Not a diagnosis.<small>A reading is a lab measurement on reference samples. It says nothing about anyone’s health.</small></div>
+      <section class="panel p-live" aria-labelledby="liveH">
+        <h2 id="liveH">Right now</h2>
+        <div class="prompt" id="prompt" aria-live="polite">
+          <span class="kicker">Waiting</span>
+          <p class="q">Press Start to begin.</p>
         </div>
       </section>
 
-      <section class="panel p-temp" aria-labelledby="tempH">
-        <h2 id="tempH">Temperature <small id="tempNow">—</small></h2>
-        <div class="chart"><canvas id="tempChart" role="img" aria-label="Chip temperature over time. No data yet."></canvas><div class="empty" id="tempEmpty">Temperature will appear here during a run.</div></div>
+      <section class="panel p-side" aria-labelledby="sideH">
+        <h2 id="sideH">Machine</h2>
+        <div class="side-list">
+          <div class="side-item"><div class="lab">Camera check</div><div class="val"><span class="badge" id="checkBadge"><i aria-hidden="true"></i><span>No check yet</span></span><small id="checkNote">The camera checks after each liquid and each magnet pull.</small></div></div>
+          <div class="side-item"><div class="lab">Temperature</div><div class="val" id="tempNow">No reading<small>Target 37 °C</small></div></div>
+          <div class="side-item"><div class="lab">Magnet</div><div class="val" id="magNow">Unknown<small>Home is 0 mm, under the chip is 35 mm</small></div></div>
+        </div>
+      </section>
+
+      <section class="panel p-tempx" aria-labelledby="tempH">
+        <h2 id="tempH">Temperature <small>Last 10 minutes</small></h2>
+        <div class="chart"><canvas id="tempChart" role="img" aria-label="Chip temperature over the last 10 minutes. No data yet."></canvas><div class="empty" id="tempEmpty">Temperature appears here when the machine reports it.</div></div>
         <div class="legend"><span><i></i>Chip temperature</span><span><i class="target"></i>37 °C target</span></div>
       </section>
 
-      <section class="panel p-curve" aria-labelledby="curveH">
-        <h2 id="curveH">Measured curve <small id="curveNow">—</small></h2>
-        <div class="chart"><canvas id="curveChart" role="img" aria-label="Potentiostat curve. No data yet."></canvas><div class="empty" id="curveEmpty">The potentiostat curve appears at the measure step.</div></div>
-        <div class="legend"><span><i></i>Current vs. potential</span></div>
+      <section class="panel p-camx" aria-labelledby="camH">
+        <h2 id="camH">Camera</h2>
+        <form class="cam-row" id="camForm">
+          <label class="sr-only" for="camIp">Camera IP address</label>
+          <input id="camIp" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.86.179">
+          <button class="btn btn-ghost" type="submit">Save</button>
+          <a class="btn btn-primary" id="camOpen" href="#" target="_blank" rel="noopener">Open camera</a>
+        </form>
+        <p class="fine" id="camHelp" style="margin-top:12px"></p>
+        <div id="camLive" hidden>
+          <div class="cam-view" id="camView"><span id="camMsg">Connecting to the camera…</span><img id="camImg" alt="Live view of the chip from the camera" hidden></div>
+          <p class="practice-label" style="margin:14px 0 0;font-size:13.5px">Practice images (computer-drawn). Real-device accuracy: pending.</p>
+          <div class="ai-bars" id="aiBars" aria-live="off"></div>
+        </div>
       </section>
 
-      <section class="panel p-log" aria-labelledby="logH">
-        <h2 id="logH">Run log <button class="mini ghost" type="button" id="clearLog">Clear</button></h2>
-        <div class="log" id="log" role="log" aria-live="off" tabindex="0" aria-label="Run log"></div>
+      <section class="panel p-logx">
+        <details class="log-wrap" id="logWrap" open>
+          <summary><h2 id="logH">Run log <small id="logCount">0 lines</small></h2><span class="tw">Log</span></summary>
+          <div class="log-actions">
+            <button class="mini" type="button" id="dlTxt">Download log (.txt)</button>
+            <button class="mini" type="button" id="dlCsv">Download run (.csv)</button>
+            <button class="mini ghost" type="button" id="clearLog">Clear</button>
+          </div>
+          <div class="log" id="log" role="log" aria-live="off" tabindex="0" aria-labelledby="logH"></div>
+        </details>
       </section>
 
-      <section class="panel p-runs" aria-labelledby="runsH">
-        <h2 id="runsH">Past runs <small>Saved on this computer</small></h2>
-        <ul class="runs" id="runs"></ul>
+      <section class="panel p-runsx" aria-labelledby="runsH">
+        <h2 id="runsH">Past runs <small>Saved in this browser</small></h2>
+        <ul class="runs2" id="runs"></ul>
       </section>
     </div>
 
     <section class="sec" style="padding-top:0;border:0">
-      <p class="eyebrow">Message format</p>
-      <p class="fine" style="margin:0 0 16px">One JSON object per line over USB. <code>event</code> (text for the log) and <code>retry</code> (try number) are optional.</p>
-      <div class="fmt"><pre>{"t": 12.4, "step": "wash_1", "temp": 37.1, "cam": {"bubble": 0.02, "beads": "pelleted", "fluid": "filled", "conf": 0.93}}
-{"t": 410.0, "step": "measure", "curve": [[-0.2, 0.11], [-0.19, 0.12], ...]}
-{"t": 420.0, "step": "done", "result": {"value": 0.0, "unit": "a.u.", "quality": "ok", "conf": 0.88}}</pre></div>
+      <div class="disclaim" style="max-width:820px">Research prototype. Not a diagnostic device.<small>The machine runs lab steps on reference samples. It does not measure anything about anyone’s health.</small></div>
+      <p class="eyebrow" style="margin-top:46px">How it talks</p>
+      <p class="fine" style="margin:0 0 16px">USB at 115200 baud. The page sends <code>start</code>, <code>y</code>, <code>stop</code>, <code>home</code>, <code>under</code> and <code>status</code>. The machine answers with one line at a time, and the first word says what kind of line it is.</p>
+      <div class="fmt"><pre>READY (DEMO MODE: no heater/camera, seconds instead of minutes). Press the button to start.
+STEP 4 of 23: wash buffer (wash 1)
+ASK Add wash buffer (wash 1) to the well, then confirm  (press the button or type y)
+CHECK camera looking for well_filled
+CHECK ok well_filled (91% sure)
+WAIT 12 s left
+TEMP 36.8
+MAGNET 35.0 mm
+DONE test finished</pre></div>
     </section>
   </div>
-  <p class="sr-only" id="announcer" aria-live="polite"></p>
+  <p class="sr-only" id="announcer" aria-live="assertive"></p>
 </main>
 
 <div id="site-footer"></div>

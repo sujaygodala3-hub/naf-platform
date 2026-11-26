@@ -1,0 +1,6 @@
+beads_pelleted
+beads_spread
+bubble
+chip_dry
+empty_pocket
+well_filled

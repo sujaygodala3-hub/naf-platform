@@ -2,19 +2,24 @@
    To add a page to the header, add it to PAGES. */
 (() => {
   const PAGES = [
-    { href: 'build.html', label: 'Build guide' },
+    { href: 'hardware.html', label: 'Hardware' },
+    { href: 'ai.html', label: 'AI' },
     { href: 'dashboard.html', label: 'Dashboard' },
+    { href: 'firmware.html', label: 'Firmware' },
+    { href: 'build.html', label: 'Build guide' },
   ];
   // GitHub links are hidden while this is empty. Set it to the repository URL to show them again.
   const REPO = '';
-  const NAME = '[PROJECT NAME]';
+  const NAME = 'A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling';
+  const STATUS = 'Research prototype. Not a diagnostic device.';
 
   const html = document.documentElement;
   const here = location.pathname.split('/').pop() || 'index.html';
   const CONTACT = here === 'index.html' ? '#contact' : 'index.html#contact';
   const links = PAGES.map(p => `<a href="${p.href}"${p.href === here ? ' aria-current="page"' : ''}>${p.label}</a>`).join('');
   const mark = '<svg class="mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="26" height="18" rx="5"/><path d="M8 16h4c2 0 2-4 4-4s2 8 4 8 2-4 4-4"/><circle cx="16" cy="3.5" r="1.5"/></svg>';
-  const logo = `<a class="logo" href="index.html" aria-label="${NAME} home">${mark}<span class="word">${NAME}</span></a>`;
+  const logo = `<a class="logo" href="index.html" aria-label="Home: ${NAME}" title="${NAME}">${mark}</a>`;
+  const footLogo = `<a class="logo foot-logo" href="index.html">${mark}<span class="word">${NAME}</span></a>`;
   const gh = !REPO ? '' : `<a class="gh-link" href="${REPO}" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#gh"/></svg><span>GitHub</span></a>`;
   const a11yIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5c2.3.7 4.6 1 7 1s4.7-.3 7-1M12 9.5v5M12 14.5l-3 6M12 14.5l3 6"/></svg>';
 
@@ -54,8 +59,8 @@
   if (footerSlot) footerSlot.outerHTML = `
     <footer>
       <div class="wrap">
-        <div class="foot-top">${logo}<nav aria-label="Footer"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact</a>${REPO ? `<a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</nav></div>
-        <div class="foot-bot"><span>© 2026 Sujay Godala and Varun Balam${REPO ? ` · <a href="${REPO}" target="_blank" rel="noopener">Open source on GitHub</a>` : ''}</span><span>Research prototype. Not a medical device and not a diagnosis.</span></div>
+        <div class="foot-top">${footLogo}<nav aria-label="Footer"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact</a>${REPO ? `<a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</nav></div>
+        <div class="foot-bot"><span>© 2026 Sujay Godala and Varun Balam${REPO ? ` · <a href="${REPO}" target="_blank" rel="noopener">Open source on GitHub</a>` : ''}</span><span>${STATUS} No patient samples.</span></div>
       </div>
     </footer>`;
 
@@ -133,9 +138,23 @@
   /* build cost from parts.js */
   if (window.Parts) document.querySelectorAll('[data-build-cost]').forEach(el => {
     const t = window.Parts.total();
-    el.textContent = t == null ? 'TBD' : '$' + Math.round(t);
+    el.textContent = t == null ? 'TBD' : '~$' + Math.round(t);
     el.classList.toggle('tbd', t == null);
   });
+
+  /* images marked data-zoom open full size in a dialog */
+  const zooms = document.querySelectorAll('[data-zoom]');
+  if (zooms.length) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="zoom" id="zoomDlg" aria-label="Full size image"><button type="button" class="zoom-close" aria-label="Close full size image">×</button><img alt=""><p></p></dialog>`);
+    const dlg = document.getElementById('zoomDlg'), zImg = dlg.querySelector('img'), zCap = dlg.querySelector('p');
+    zooms.forEach(btn => btn.addEventListener('click', () => {
+      const img = btn.querySelector('img');
+      zImg.src = btn.dataset.zoom; zImg.alt = img ? img.alt : ''; zCap.textContent = img ? img.alt : '';
+      dlg.showModal();
+    }));
+    dlg.querySelector('.zoom-close').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  }
 
   /* print files: link only the files that are really in /print_files */
   const dlSlots = document.querySelectorAll('[data-print-files]');

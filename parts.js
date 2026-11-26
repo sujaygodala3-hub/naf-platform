@@ -1,20 +1,32 @@
-/* One parts list for the whole site. The build guide table, the build cost in the
-   hero and on the build guide all read from here.
+/* One parts list for the whole site. The parts tables and the build cost on every
+   page read from here.
 
-   price: a number in US dollars, or null while we don't have the receipt yet.
-   The total shows "TBD" until every device part has a price. */
+   price:    US dollars paid or listed in Nov 2026, before tax.
+   approx:   true when the price is an estimate (shown with a ~).
+   borrowed: true for equipment we borrow. Not counted in the total. */
 window.Parts = (() => {
   const DEVICE = [
-    { name: '3D printed parts (7), PLA', note: 'Tray, deck, rail block, magnet sled, pinion, camera post and camera arm', price: null },
-    { name: 'OpenMV AI camera', note: 'Runs the vision model on the camera itself and sends short status messages', price: null },
-    { name: 'LED ring', note: 'Lights the chip the same way every run, so the camera sees a consistent scene', price: null },
-    { name: 'ESP32 development board', note: 'Runs the assay protocol one step at a time', price: null },
-    { name: 'Small stepper motor and driver', note: 'Turns the pinion that moves the magnet sled along its rack', price: null },
-    { name: 'Magnet for the sled', note: 'Pulls the magnetic beads into a pellet under the chip', price: null },
-    { name: 'Heater and temperature sensor', note: 'Hold the chip at 37 °C', price: null },
-    { name: 'Potentiostat', note: 'Reads the electrochemical signal from the chip electrodes', price: null },
-    { name: 'Microfluidic cartridge with electrodes', note: 'Sits in the pocket on the deck, under the camera', price: null },
-    { name: 'Wires, screws and a USB power supply', note: 'Everything that holds it together and powers it', price: null },
+    { name: 'ESP32-S3 dev board', note: 'The brain, runs every step', price: 15, approx: true },
+    { name: 'Freenove ESP32-S3 camera board', note: 'The eyes, runs the AI', price: 17.96 },
+    { name: 'ELEGOO 28BYJ-48 stepper + ULN2003 driver (5-pack)', note: 'Moves the magnet sled', price: 12.74 },
+    { name: '10 x 5 mm neodymium magnets (20-pack)', note: 'Pulls the beads', price: 8.99 },
+    { name: 'WS2812 LED ring', note: 'Even light for the camera', price: 8, approx: true },
+    { name: 'Polyimide heater film 12V 7W (6-pack)', note: 'Holds the chip at 37 °C', price: 8.99 },
+    { name: '10k NTC bead thermistors', note: 'Measures chip temperature', price: 7, approx: true },
+    { name: 'Logic-level MOSFETs', note: 'Switch the heater and pump', price: 8, approx: true },
+    { name: '12V 2A power supply', note: 'Powers everything', price: 11.26 },
+    { name: 'Panel power jack', note: 'Power input on the box', price: 7, approx: true },
+    { name: '12V to 5V converter (LM2596)', note: '5V for the boards and motor', price: 9, approx: true },
+    { name: 'Jumper wires', note: 'Connections', price: 7, approx: true },
+    { name: 'LEDs + resistor kit', note: 'Status light, thermistor divider', price: 10, approx: true },
+    { name: 'M3 screws kit', note: 'Assembly', price: 10, approx: true },
+    { name: '12 mm push button', note: 'Start / confirm', price: 8, approx: true },
+    { name: 'Kamoer NKP 12V peristaltic pump', note: 'Adds wash buffer', price: 9.48 },
+    { name: '1N4007 diodes', note: 'Protect the MOSFET from pump spikes', price: 4.15 },
+    { name: 'Silicone tubing 3 mm ID x 5 mm OD', note: 'Liquid lines', price: 5.99 },
+    { name: 'Tools: multimeter, wire strippers, sandpaper, zip ties, mounting tape, electrical tape', note: 'Tools', price: 50, approx: true },
+    { name: 'PLA filament (printed parts)', note: 'Box, deck, rail, sled, gear, post, arm', price: 8, approx: true },
+    { name: 'Potentiostat + electrodes', note: 'Final electrochemical reading', price: null, borrowed: true },
   ];
 
   /* Lab reagents for the assay. Listed so the build is complete, but not counted
@@ -39,6 +51,8 @@ window.Parts = (() => {
     { file: 'camera_arm', label: 'Camera arm' },
   ];
 
-  const total = () => DEVICE.some(p => p.price == null) ? null : DEVICE.reduce((s, p) => s + p.price, 0);
-  return { DEVICE, ASSAY, PRINT_FILES, total, PRINTED_PARTS: PRINT_FILES.length };
+  const counted = () => DEVICE.filter(p => !p.borrowed);
+  const total = () => counted().some(p => p.price == null) ? null : counted().reduce((s, p) => s + p.price, 0);
+  const priceText = p => p.borrowed ? 'Borrowed' : p.price == null ? 'TBD' : (p.approx ? '~$' : '$') + (Number.isInteger(p.price) ? p.price : p.price.toFixed(2));
+  return { DEVICE, ASSAY, PRINT_FILES, total, priceText, PRINTED_PARTS: PRINT_FILES.length };
 })();

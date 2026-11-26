@@ -1,52 +1,42 @@
-# [PROJECT NAME]
+# A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling
 
-**A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling**
+A 3D printed benchtop machine that automates the slow, repetitive parts of a magnetic bead immunoassay. It holds the chip at 37 °C, moves a magnet under it on a rack and pinion sled, adds wash buffer with a small pump, and checks every step with a camera AI before it moves on. You add the sample and reagents with a pipette and press the button when it asks. The final reading uses a potentiostat.
 
-A low-cost, 3D printed device that runs a breast-duct extracellular vesicle (EV) assay by itself. A small AI camera above the chip watches each step, and the device only moves on once it has seen the step work. Sense, decide, act.
-
-> Research prototype. Not a medical device and not a diagnosis. No human samples have been tested. Testing uses reference EVs and spiked buffer only, and any human-sample work would need IRB/SRC approval first.
+> Research prototype. Not a diagnostic device. No patient samples.
 
 Team: Sujay Godala and Varun Balam.
 
-## How it works
+## The physical AI loop
 
-- **Assay:** magnetic bead capture, an enzyme-labeled sandwich assay, and an electrochemical readout. We validate with reference EVs at normal volume before scaling down to nipple aspirate fluid volumes.
-- **Hardware:** a printed electronics tray, a top deck with a cartridge pocket, a magnet sled on rails driven by a small stepper motor (rack and pinion), a camera post and arm holding an OpenMV camera and LED ring, a heater and temperature sensor holding 37 °C, and a potentiostat. An ESP32 runs the protocol.
-- **Loop:** the camera reports bubbles, fluid position and whether the beads are pelleted. The ESP32 runs prime, load, capture, pellet, wash ×3, enzyme label, wash, substrate and measure, and moves on only when the camera confirms each step. If a step keeps failing, the run is flagged unreliable instead of giving a number.
-- **Models:** a vision model on the camera (trained in Edge Impulse on photos of our own chip) and a signal model that checks each potentiostat curve for noise or electrode fouling and converts good curves to a reading with a calibration curve.
+The camera sees the chip, the AI on the camera board labels the stage, and it sends a line like `CHK well_filled 0.91` to the ESP32. The ESP32 decides: continue, wait, or ask the user. The six stages are `empty_pocket`, `chip_dry`, `well_filled`, `bubble`, `beads_spread` and `beads_pelleted`.
+
+The current model was trained on computer-drawn practice images. Practice images (computer-drawn). Real-device accuracy: pending.
 
 ## The website
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Project page |
-| `build.html` | Build guide: parts and prices, print files, assembly, wiring |
-| `dashboard.html` · `dashboard.js` | Live dashboard over Web Serial (Chrome or Edge), plus a simulated run |
-| `parts.js` | The one parts list. Fill in `price` values here and every page updates |
-| `site.css` · `site.js` | Shared styles, header, footer and accessibility settings |
-| `images/` | `preview.png`, `what_goes_where.png`, `assembly_steps.png`, `how_it_connects.png`, `wiring_diagram.png` |
-| `print_files/` | `tray`, `deck`, `rail_block`, `magnet_sled`, `pinion`, `camera_post`, `camera_arm` as `.stl` and `.gcode` |
+| `index.html` | Project page, with a Latest progress block |
+| `hardware.html` | How it works, every part with prices, inside the box, engineering iterations, build status |
+| `ai.html` | The six stages, practice results, model card, next step, model downloads |
+| `dashboard.html` · `dashboard.js` | Control panel over Web Serial (Chrome or Edge), with a simulator |
+| `firmware.html` | The five Arduino programs as zips, and how to upload them |
+| `build.html` | Build guide: parts, print files, assembly, wiring |
+| `parts.js` | The one parts list. Every parts table and the build cost read from here |
+| `site.css` · `site.js` | Shared styles, header, footer, accessibility settings, full-size image viewer |
+| `images/` | Renders and diagrams, compressed to JPEG at 1600 px |
+| `downloads/` | Firmware zips and `downloads/model/` (model, labels, training script) |
+| `print_files/` | `.stl` and `.gcode` files, linked only once they are added |
 
-Plain HTML, CSS and JavaScript. No build step, no API keys.
+Plain HTML, CSS and JavaScript. No build step, no API keys, no analytics.
 
-- **Images** that aren't in `images/` yet show a labeled placeholder until they are added.
-- **Print files** are only linked when the file is actually in `print_files/`, so the names must match the list above exactly (for example `print_files/magnet_sled.stl`). The .gcode files are sliced for an Elegoo Neptune 4 Pro with PLA. For other printers, slice the .stl yourself.
-- **Results** live in the `JOURNEY` list near the bottom of `index.html`. Only mark a stage `done` with numbers you have measured.
-- **Accessibility:** high contrast, larger text and calm mode (no motion) from the Accessibility button, saved per browser. The site also follows the system reduced-motion setting.
+## Control panel protocol
 
-## Dashboard message format
+The machine (`machine.ino` on the ESP32-S3) talks at 115200 baud, one line at a time. The panel sends `start`, `y`, `stop`, `home`, `under` and `status`. The machine's lines start with a word that says what they are: `READY`, `STEP`, `ASK`, `WAIT`, `CHECK`, `TEMP`, `MAGNET`, `DONE`, `ERROR`. Anything else goes to the run log.
 
-The ESP32 prints one JSON object per line over USB (115200 baud by default):
+The camera board serves `http://<camera-ip>/capture` (one JPEG) and `http://<camera-ip>/ai` (JSON). Browsers block an https page from loading those, so on the deployed site the panel shows an "Open camera" button. Opened from `http://localhost`, it shows the live frame and the AI bars inside the panel.
 
-```json
-{"t": 12.4, "step": "wash_1", "temp": 37.1, "cam": {"bubble": 0.02, "beads": "pelleted", "fluid": "filled", "conf": 0.93}}
-{"t": 410.0, "step": "measure", "curve": [[-0.2, 0.11], [-0.19, 0.12]]}
-{"t": 420.0, "step": "done", "result": {"value": 0.0, "unit": "a.u.", "quality": "ok", "conf": 0.88}}
-```
-
-Step names: `prime`, `load`, `capture`, `pellet`, `wash_1`, `wash_2`, `wash_3`, `label`, `wash_4`, `substrate`, `measure`, `done`. Optional fields: `event` (a line of text for the run log) and `retry` (the try number). A result is shown as a reading only when `quality` is `ok`.
-
-Runs are saved in the browser (localStorage) and each can be downloaded as CSV. Simulated runs are labeled as simulated on screen and in the CSV.
+Runs can be downloaded as `.txt` or `.csv` (time, type, message, temperature), and the last 10 are kept in this browser.
 
 ## Run it locally
 
@@ -60,4 +50,8 @@ Web Serial needs `localhost` or `https`.
 
 ## Deploy
 
-Static site on Vercel: import the repository with no framework preset and no build command.
+Static site on Vercel, no framework preset and no build command:
+
+```bash
+npx vercel deploy --prod
+```

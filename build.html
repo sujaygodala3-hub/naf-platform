@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build guide | [PROJECT NAME]</title>
+<title>Build guide | A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling</title>
 <meta name="description" content="Parts, prices, print files, assembly steps and the wiring diagram for the 3D printed microfluidic EV assay platform.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#B3122A">
@@ -37,13 +37,13 @@
     <div class="wrap">
       <p class="eyebrow rv"><span class="n">01</span>Parts</p>
       <h2 class="rv">Complete parts list</h2>
-      <p class="intro rv">Prices are filled in from our receipts as we total them. Until every part has one, the build cost shows TBD instead of a guess.</p>
+      <p class="intro rv">Prices paid or listed in November 2026, before tax. A ~ means the price is approximate. The potentiostat is borrowed and not counted. The <a href="hardware.html#parts">hardware page</a> shows where each part goes.</p>
       <div class="table-scroll rv">
         <table class="mtable" id="deviceTable">
           <caption class="sr-only">Device parts and prices</caption>
           <thead><tr><th scope="col">#</th><th scope="col">Part</th><th scope="col" class="price">Price</th></tr></thead>
           <tbody></tbody>
-          <tfoot><tr><td></td><td>Device total</td><td class="price" data-build-cost>TBD</td></tr></tfoot>
+          <tfoot><tr><td></td><td>Device total (borrowed items not counted)</td><td class="price" data-build-cost>TBD</td></tr></tfoot>
         </table>
       </div>
       <h3 class="rv" style="font-size:clamp(24px,2.4vw,32px);margin:56px 0 10px">Assay reagents</h3>
@@ -76,8 +76,8 @@
       <p class="eyebrow rv"><span class="n">03</span>What goes where</p>
       <h2 class="rv">The exploded view</h2>
       <p class="intro rv">From top to bottom: camera arm and post, deck with the cartridge pocket, the magnet sled on its rails, and the electronics tray.</p>
-      <figure class="media rv" data-file="what_goes_where.png" style="--ar:16/9">
-        <div class="frame" data-file="what_goes_where.png"><img src="images/what_goes_where.png" alt="Exploded view of the device: camera arm and camera post at the top, the top deck with the cartridge pocket, the magnet sled with rack, pinion and rail block, and the electronics tray at the bottom" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+      <figure class="media rv" data-file="what_goes_where.jpg" style="--ar:16/9">
+        <div class="frame" data-file="what_goes_where.jpg"><img src="images/what_goes_where.jpg" width="1600" height="1512" decoding="async" alt="Exploded view of the device from top to bottom: AI camera, camera arm, LED ring, camera post, top plate with the heater film, magnet, magnet sled, rail block, gear and stepper motor, and the electronics box" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
       </figure>
     </div>
   </section>
@@ -96,8 +96,8 @@
         <li class="rv"><div class="n">02</div><div><h3>Fill the tray</h3><p>Mount the ESP32, the stepper driver, the heater control and the potentiostat in the tray. Leave room for the USB cable to reach the ESP32.</p></div></li>
         <li class="rv"><div class="n">03</div><div><h3>Fit the magnet drive</h3><p>Seat the rail block, slide the magnet sled onto its rails, and press the pinion onto the stepper shaft so it meshes with the rack on the sled.</p><p class="callout">Turn the pinion by hand first. The sled should run end to end without catching.</p></div></li>
         <li class="rv"><div class="n">04</div><div><h3>Add the deck</h3><p>Put the heater and temperature sensor in place under the cartridge pocket, then fit the deck on top of the tray.</p></div></li>
-        <li class="rv"><div class="n">05</div><div><h3>Mount the camera</h3><p>Fix the camera post to the deck, attach the arm, then mount the OpenMV camera and LED ring so they look straight down at the cartridge pocket.</p></div></li>
-        <li class="rv"><div class="n">06</div><div><h3>Wire it and test it</h3><p>Follow the wiring diagram below, flash the firmware, and plug the ESP32 into a computer. Open the <a href="dashboard.html">dashboard</a>, connect, and check that the temperature line settles at 37 °C before you run anything wet.</p></div></li>
+        <li class="rv"><div class="n">05</div><div><h3>Mount the camera</h3><p>Fix the camera post to the deck, attach the arm, then mount the Freenove ESP32-S3 camera board and LED ring so they look straight down at the cartridge pocket.</p></div></li>
+        <li class="rv"><div class="n">06</div><div><h3>Wire it and test it</h3><p>Follow the wiring diagram below, upload the <a href="firmware.html">firmware</a>, and plug the ESP32 into a computer. Open the <a href="dashboard.html">control panel</a>, connect, and check that the temperature line settles at 37 °C before you run anything wet.</p></div></li>
       </ol>
     </div>
   </section>
@@ -107,22 +107,23 @@
     <div class="wrap">
       <p class="eyebrow rv"><span class="n">05</span>Wiring</p>
       <h2 class="rv">The wiring diagram</h2>
-      <p class="intro rv">The ESP32 is in the middle of everything. Pin numbers are on the diagram.</p>
+      <p class="intro rv">The ESP32 is in the middle of everything. This is the wiring as it is today, with pin numbers.</p>
       <div class="two-col">
-        <figure class="media rv" data-file="wiring_diagram.png" style="--ar:4/3">
-          <div class="frame" data-file="wiring_diagram.png"><img src="images/wiring_diagram.png" alt="Wiring diagram: the ESP32 connected to the OpenMV camera, the stepper driver and motor, the heater, the temperature sensor, the potentiostat and USB power" loading="lazy" onerror="this.closest('.media').classList.add('missing')"></div>
+        <figure class="media rv" data-file="wiring_now.jpg" style="--ar:4/3">
+          <div class="frame" data-file="wiring_now.jpg"><img src="images/wiring_now.jpg" width="1600" height="1178" alt="Wiring diagram. Driver board IN1 to IN4 go to ESP32 pins 15, 16, 17 and 18, with plus on 3V3 for now and minus on GND. The start button goes to pin 4 and GND. Camera board pin 14 goes to ESP32 pin 9, pin 21 to pin 10, and GND to GND." loading="lazy" decoding="async" onerror="this.closest('.media').classList.add('missing')"></div>
         </figure>
         <div class="table-scroll rv">
           <table class="mtable" style="min-width:0">
             <caption class="sr-only">What connects to the ESP32</caption>
             <thead><tr><th scope="col">Connects to the ESP32</th><th scope="col">What travels on it</th></tr></thead>
             <tbody>
-              <tr><td>OpenMV camera</td><td>Short status messages: bubble, beads, fluid, confidence</td></tr>
-              <tr><td>Stepper driver</td><td>Steps that move the magnet sled</td></tr>
-              <tr><td>Heater</td><td>On and off, to hold 37 °C</td></tr>
-              <tr><td>Temperature sensor</td><td>The chip temperature</td></tr>
-              <tr><td>Potentiostat</td><td>Start a sweep, then read back the curve</td></tr>
-              <tr><td>Computer (USB)</td><td>Power, and one JSON line per update for the dashboard</td></tr>
+              <tr><td>Camera board (pins 9, 10, GND)</td><td>Short messages with the stage it sees, like <code>CHK well_filled 0.91</code></td></tr>
+              <tr><td>Stepper driver (pins 15 to 18)</td><td>Steps that move the magnet sled</td></tr>
+              <tr><td>Heater MOSFET (pin 21)</td><td>On and off, to hold 37 °C</td></tr>
+              <tr><td>Thermistor (pin 1)</td><td>The chip temperature</td></tr>
+              <tr><td>Start button (pin 4)</td><td>Start a test, or confirm a step</td></tr>
+              <tr><td>LED ring (pin 5), status LED (pin 2)</td><td>Light for the camera, and ready / running / done</td></tr>
+              <tr><td>Computer (USB)</td><td>Power, and one text line per update for the control panel</td></tr>
             </tbody>
           </table>
           <p class="callout warn">Unplug power before you change any wiring, and keep the heater away from the PLA walls.</p>
@@ -136,13 +137,16 @@
     <div class="wrap">
       <p class="eyebrow rv"><span class="n">06</span>Talk to it</p>
       <h2 class="rv">What the device sends</h2>
-      <p class="intro rv">Over USB, the ESP32 prints one JSON object per line. The dashboard reads exactly this.</p>
-      <div class="fmt rv"><pre>{"t": 12.4, "step": "wash_1", "temp": 37.1, "cam": {"bubble": 0.02, "beads": "pelleted", "fluid": "filled", "conf": 0.93}}
-{"t": 410.0, "step": "measure", "curve": [[-0.2, 0.11], [-0.19, 0.12], ...]}
-{"t": 420.0, "step": "done", "result": {"value": 0.0, "unit": "a.u.", "quality": "ok", "conf": 0.88}}</pre></div>
+      <p class="intro rv">Over USB at 115200 baud, the ESP32 prints one line at a time. The first word says what kind of line it is, and the control panel reads exactly this.</p>
+      <div class="fmt rv"><pre>STEP 4 of 23: wash buffer (wash 1)
+ASK Add wash buffer (wash 1) to the well, then confirm  (press the button or type y)
+CHECK ok well_filled (91% sure)
+WAIT 3.5 min left
+TEMP 36.8
+DONE test finished</pre></div>
       <div class="next-cta">
         <h2>Built it? Plug it in.</h2>
-        <a class="btn btn-primary" href="dashboard.html">Open the dashboard <span aria-hidden="true">→</span></a>
+        <a class="btn btn-primary" href="dashboard.html">Open the control panel <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -155,7 +159,7 @@
 <script>
 (() => {
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const rows = list => list.map((p, i) => `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td><b>${esc(p.name)}</b><small>${esc(p.note)}</small></td><td class="price${p.price == null ? ' tbd' : ''}">${p.price == null ? 'TBD' : '$' + p.price.toFixed(2)}</td></tr>`).join('');
+  const rows = list => list.map((p, i) => `<tr><td class="n">${String(i + 1).padStart(2, '0')}</td><td><b>${esc(p.name)}</b><small>${esc(p.note)}</small></td><td class="price${p.price == null ? ' tbd' : ''}">${Parts.priceText(p)}</td></tr>`).join('');
   document.querySelector('#deviceTable tbody').innerHTML = rows(Parts.DEVICE);
   document.querySelector('#assayTable tbody').innerHTML = rows(Parts.ASSAY);
 })();

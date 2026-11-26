@@ -1,373 +1,563 @@
-/* Live dashboard: reads one JSON object per line from the ESP32 over Web Serial,
-   or plays a simulated run. Past runs are kept in localStorage. */
+/* Control panel for the machine (machine.ino on the ESP32-S3).
+   Talks over Web Serial at 115200 baud. Each line from the machine starts with a
+   word that says what it is (READY, STEP, ASK, WAIT, CHECK, TEMP, MAGNET, DONE, ERROR).
+   With no machine connected, a simulator plays the same kind of lines. */
 (() => {
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } },
+  };
+  const announcer = $('announcer');
+  const announce = t => { announcer.textContent = ''; setTimeout(() => { announcer.textContent = t; }, 30); };
 
-  /* ---------- protocol steps ---------- */
-  const STEPS = [
-    { id: 'prime', label: 'Prime' },
-    { id: 'load', label: 'Load' },
-    { id: 'capture', label: 'Capture' },
-    { id: 'pellet', label: 'Pellet' },
-    { id: 'wash_1', label: 'Wash 1' },
-    { id: 'wash_2', label: 'Wash 2' },
-    { id: 'wash_3', label: 'Wash 3' },
-    { id: 'label', label: 'Enzyme label' },
-    { id: 'wash_4', label: 'Wash' },
-    { id: 'substrate', label: 'Substrate' },
-    { id: 'measure', label: 'Measure' },
+  /* ---------- the test recipe (same order as machine.ino) ---------- */
+  const W = (n, m) => [['ADD', `wash buffer (wash ${n})`, 0], ['INCUBATE', `wash ${n}`, m], ['PELLET', `wash ${n}`, 0]];
+  const RECIPE = [
+    ['ADD', 'sample + capture beads', 0], ['INCUBATE', 'capture', 30], ['PELLET', 'capture', 0],
+    ...W(1, 1), ...W(2, 1), ...W(3, 1),
+    ['ADD', 'enzyme label', 0], ['INCUBATE', 'label', 30], ['PELLET', 'label', 0],
+    ...W(4, 1), ...W(5, 1),
+    ['ADD', 'substrate', 0], ['MEASURE', 'electrochemical reading', 0],
   ];
-  const ALIAS = { enzyme: 'label', enzyme_label: 'label', label_wash: 'wash_4', wash_label: 'wash_4', wash4: 'wash_4', wash1: 'wash_1', wash2: 'wash_2', wash3: 'wash_3', finished: 'done', complete: 'done' };
-  const norm = s => { const k = String(s || '').toLowerCase().trim().replace(/[\s-]+/g, '_'); return ALIAS[k] || k; };
-  const stepIndex = id => STEPS.findIndex(s => s.id === id);
-  const stepLabel = id => (STEPS.find(s => s.id === id) || {}).label || (id === 'done' ? 'Done' : id);
-
-  const timeline = $('timeline');
-  timeline.innerHTML = STEPS.map((s, i) => `<li data-step="${s.id}"><small>${String(i + 1).padStart(2, '0')}</small>${s.label}</li>`).join('');
-  const tItems = [...timeline.children];
+  const TOTAL = RECIPE.length; // 23
+  const stepTitle = i => {
+    const r = RECIPE[i]; if (!r) return '';
+    return { ADD: `Add ${r[1]}`, INCUBATE: `Incubate and mix: ${r[1]}`, PELLET: `Pull the beads down: ${r[1]}`, MEASURE: 'Measure' }[r[0]];
+  };
 
   /* ---------- state ---------- */
-  let run = null;          // the run being shown
-  let source = null;       // 'device' | 'simulated' while live
-  const RUNS_KEY = 'naf:runs', MAX_RUNS = 15;
+  const S = {
+    connected: false, sim: true, running: false, demo: false,
+    step: 0, ask: null, wait: null, done: null,
+    temps: [], lastTemp: null, magnet: null, check: null,
+    lines: [], runStart: null, runSource: null,
+  };
 
-  function newRun(src) {
-    run = { id: Date.now().toString(36), source: src, started: new Date().toISOString(), rows: [], temps: [], curve: null, result: null, step: null, maxStep: -1, retries: {}, failed: null };
-    resetView();
-    setSimBanner(src === 'simulated');
+  /* ---------- progress bar ---------- */
+  const segbar = $('segbar');
+  segbar.innerHTML = RECIPE.map((_, i) => `<i title="Step ${i + 1}: ${esc(stepTitle(i))}"></i>`).join('');
+  const segs = [...segbar.children];
+
+  function renderProgress() {
+    segs.forEach((s, i) => { s.className = i + 1 < S.step ? 'done' : i + 1 === S.step && S.running ? 'now' : (S.done === 'finished' && i < S.step) ? 'done' : ''; });
+    segbar.setAttribute('aria-valuenow', S.step);
+    segbar.setAttribute('aria-valuetext', S.step ? `Step ${S.step} of ${TOTAL}` : 'Not started');
+    $('stepNum').textContent = S.step ? `Step ${S.step} of ${TOTAL}` : (S.running ? 'Starting' : 'Not started');
+    $('stepName').textContent = S.step ? stepTitle(S.step - 1) : (S.running ? 'The machine is getting ready.' : 'Press Start to begin a test.');
+    const pill = $('statePill');
+    const [txt, cls] = S.done === 'error' ? ['Error', 'err'] : S.ask ? ['Waiting for you', 'ask'] : S.running ? ['Running', 'run'] : S.done === 'stopped' ? ['Stopped', ''] : S.done ? ['Finished', 'done'] : ['Idle', ''];
+    pill.textContent = txt; pill.className = 'state-pill ' + cls;
+    renderControls();
   }
 
-  /* ---------- incoming messages ---------- */
-  function handle(msg, { replay = false } = {}) {
-    if (!msg || typeof msg !== 'object') return;
-    const step = msg.step != null ? norm(msg.step) : null;
-    if (!run || (run.result && step && step !== 'done')) newRun(source || 'device');
-    if (!replay) run.rows.push(msg);
-    const t = Number.isFinite(+msg.t) ? +msg.t : null;
-
-    if (step) setStep(step, msg);
-    if (Number.isFinite(+msg.temp) && msg.temp !== null) { run.temps.push([t ?? run.temps.length, +msg.temp]); drawTemp(); }
-    if (msg.cam && typeof msg.cam === 'object') setCam(msg.cam);
-    if (Array.isArray(msg.curve)) { run.curve = msg.curve.filter(p => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1])).map(p => [+p[0], +p[1]]); drawCurve(); }
-    if (msg.event) log(`${fmtT(t)} ${msg.event}`, /fail|unreliable|error/i.test(msg.event) ? 'e' : /retry|again|bubble/i.test(msg.event) ? 'w' : '');
-    if (msg.result && typeof msg.result === 'object') { run.result = msg.result; setResult(msg.result); if (!replay) saveRun(); }
+  function renderControls() {
+    const live = S.connected || S.sim;
+    $('startBtn').disabled = !live || S.running;
+    $('doneBtn').disabled = !live || !S.running;
+    $('stopBtn').hidden = !S.running;
+    $('homeBtn').disabled = !live || S.running;
+    $('underBtn').disabled = !live || S.running;
+    $('statusBtn').disabled = !live;
   }
 
-  function setStep(step, msg) {
-    const i = stepIndex(step);
-    const prev = run.step;
-    if (step === 'done') {
-      tItems.forEach(li => { li.classList.remove('now'); if (!li.classList.contains('fail')) li.classList.add('done'); });
-      $('stepNow').textContent = `${fmtT(msg.t)} · Done`;
-      if (prev !== 'done') { log(`${fmtT(msg.t)} Run finished`, 's'); announce('Run finished.'); }
-      run.step = 'done';
+  /* ---------- the big card ---------- */
+  const prompt = $('prompt');
+  let waitTimer = null;
+  function renderPrompt() {
+    clearInterval(waitTimer);
+    if (S.ask) {
+      prompt.className = 'prompt ask';
+      prompt.innerHTML = `<span class="kicker">Your turn</span><p class="q">${esc(S.ask)}</p>
+        <button class="btn btn-primary big-done" type="button" id="bigDone">Done</button>
+        ${S.sim && !S.connected ? '<p class="muted">Simulated: this confirms itself in a few seconds, or press Done.</p>' : '<p class="muted">Or press the button on the machine.</p>'}`;
+      $('bigDone').addEventListener('click', () => send('y'));
       return;
     }
-    if (i < 0) { if (prev !== step) log(`${fmtT(msg.t)} Unknown step "${step}"`, 'w'); run.step = step; return; }
-    const repeat = prev !== step && i <= run.maxStep;
-    if (msg.retry || repeat) { run.retries[step] = (run.retries[step] || 0) + 1; tItems[i].classList.add('retry'); }
-    run.maxStep = Math.max(run.maxStep, i);
-    tItems.forEach((li, j) => { li.classList.toggle('now', j === i); li.classList.toggle('done', j < i || (j <= run.maxStep && j !== i)); });
-    const tries = run.retries[step] ? ` (try ${run.retries[step] + 1})` : '';
-    $('stepNow').textContent = `${fmtT(msg.t)} · ${stepLabel(step)}${tries}`;
-    if (prev !== step) { log(`${fmtT(msg.t)} Step: ${stepLabel(step)}${tries}`); announce(`Step ${i + 1}: ${stepLabel(step)}${tries}.`); }
-    run.step = step;
-  }
-
-  function setCam(cam) {
-    const conf = clamp01(+cam.conf);
-    if (cam.bubble != null && isFinite(cam.bubble)) {
-      const b = clamp01(+cam.bubble), seen = b >= 0.5;
-      setCard('Bubble', seen ? 'Bubble seen' : 'None', seen ? 'bad' : 'good', seen ? b : 1 - b);
+    if (S.wait) {
+      prompt.className = 'prompt';
+      prompt.innerHTML = `<span class="kicker">Waiting</span><div class="count" id="count">0:00</div><p class="muted">${esc(S.wait.label)}</p>`;
+      const tick = () => {
+        const left = Math.max(0, (S.wait ? S.wait.end : 0) - Date.now()) / 1000;
+        const el = $('count'); if (!el) return;
+        el.textContent = `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+      };
+      tick(); waitTimer = setInterval(tick, 250);
+      return;
     }
-    if (cam.beads) setCard('Beads', String(cam.beads), String(cam.beads).toLowerCase() === 'pelleted' ? 'good' : '', conf);
-    if (cam.fluid) setCard('Fluid', String(cam.fluid), String(cam.fluid).toLowerCase() === 'empty' ? 'bad' : 'good', conf);
-  }
-  function setCard(name, text, cls, conf) {
-    const v = $('cam' + name);
-    v.textContent = text; v.className = 'val ' + (cls || '');
-    const has = Number.isFinite(conf);
-    $('bar' + name).firstElementChild.style.width = has ? `${conf * 100}%` : '0';
-    $('bar' + name).classList.toggle('warn', has && conf < 0.7);
-    $('conf' + name).textContent = has ? `${Math.round(conf * 100)}%` : '—';
-  }
-
-  function setResult(r) {
-    const q = String(r.quality || 'unknown').toLowerCase();
-    const ok = q === 'ok';
-    const val = $('resVal');
-    const conf = clamp01(+r.conf);
-    if (ok && isFinite(r.value)) { val.innerHTML = `${esc((+r.value).toFixed(2))}<small>${esc(r.unit || '')}</small>`; val.classList.remove('blank'); }
-    else { val.textContent = '—'; val.classList.add('blank'); }
-    const qual = $('resQual');
-    qual.className = 'qual ' + (ok ? 'ok' : 'bad');
-    qual.textContent = ok ? 'Quality: OK' : `Quality: ${q}`;
-    $('resConf').textContent = Number.isFinite(conf) ? `${Math.round(conf * 100)}%` : '—';
-    $('barRes').firstElementChild.style.width = Number.isFinite(conf) ? `${conf * 100}%` : '0';
-    $('resNote').textContent = ok ? 'Every step passed its check.' : 'This run did not pass its checks, so no reading is reported.';
-    $('resSrc').innerHTML = run && run.source === 'simulated' ? '<span class="tagsim">Simulated</span>' : '';
-    log(`Result: ${ok ? `${(+r.value).toFixed(2)} ${r.unit || ''}` : 'no reading'} · quality ${q}${Number.isFinite(conf) ? ` · confidence ${Math.round(conf * 100)}%` : ''}`, ok ? 's' : 'e');
-    announce(ok ? 'Run complete, quality OK.' : `Run flagged: ${q}. No reading reported.`);
-  }
-
-  function resetView() {
-    tItems.forEach(li => li.className = '');
-    $('stepNow').textContent = 'Waiting for a run';
-    ['Bubble', 'Beads', 'Fluid'].forEach(n => { $('cam' + n).textContent = '—'; $('cam' + n).className = 'val'; $('bar' + n).firstElementChild.style.width = 0; $('conf' + n).textContent = '—'; });
-    $('resVal').textContent = '—'; $('resVal').classList.add('blank');
-    $('resQual').className = 'qual none'; $('resQual').textContent = 'No result yet';
-    $('resConf').textContent = '—'; $('barRes').firstElementChild.style.width = 0;
-    $('resNote').textContent = 'A reading appears only when the run passes every check.';
-    $('resSrc').textContent = '';
-    $('log').innerHTML = '';
-    drawTemp(); drawCurve();
-  }
-
-  /* ---------- log + helpers ---------- */
-  function log(text, cls = '') {
-    const el = $('log'), d = document.createElement('div');
-    d.textContent = text; if (cls) d.className = cls;
-    el.appendChild(d);
-    if (el.children.length > 600) el.firstChild.remove();
-    el.scrollTop = el.scrollHeight;
-  }
-  $('clearLog').onclick = () => { $('log').innerHTML = ''; };
-  const announce = t => { $('announcer').textContent = t; };
-  const fmtT = t => Number.isFinite(+t) && t !== null ? `[${(+t).toFixed(1).padStart(6)} s]` : '[  —   ]';
-  const clamp01 = x => Number.isFinite(x) ? Math.min(Math.max(x, 0), 1) : NaN;
-  function setSimBanner(on) { $('simBanner').hidden = !on; }
-  function setConn(state, text) { const c = $('conn'); c.className = 'conn ' + (state || ''); c.lastElementChild.textContent = text; }
-
-  /* ---------- charts (plain canvas) ---------- */
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  function plot(canvas, pts, o) {
-    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-    canvas.width = w * dpr; canvas.height = h * dpr;
-    const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    if (!pts.length) return;
-    const L = 46, R = 12, T = 10, B = 34, pw = w - L - R, ph = h - T - B;
-    let [x0, x1] = o.x || [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0]))];
-    let y0 = Math.min(...pts.map(p => p[1]), ...(o.yInclude || [])), y1 = Math.max(...pts.map(p => p[1]), ...(o.yInclude || []));
-    if (x1 === x0) x1 = x0 + 1;
-    const pad = (y1 - y0) * 0.1 || 0.5; y0 -= pad; y1 += pad;
-    const X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + (1 - (y - y0) / (y1 - y0)) * ph;
-    g.font = '12px Inter, system-ui, sans-serif'; g.fillStyle = css('--muted'); g.strokeStyle = css('--line'); g.lineWidth = 1;
-    for (let k = 0; k <= 4; k++) {
-      const yv = y0 + (y1 - y0) * k / 4, yy = Y(yv);
-      g.beginPath(); g.moveTo(L, yy); g.lineTo(w - R, yy); g.stroke();
-      g.textAlign = 'right'; g.fillText(yv.toFixed(o.yDec ?? 1), L - 6, yy + 4);
+    if (S.done) {
+      const map = {
+        finished: ['prompt done', 'Finished', 'Test finished.', 'Every step ran. Download the run below to keep it.'],
+        stopped: ['prompt', 'Stopped', 'Stopped by you.', 'The heater is off and the magnet went home.'],
+        error: ['prompt', 'Stopped', 'The machine reported an error.', 'Check the red message above and the run log.'],
+      }[S.done];
+      prompt.className = map[0];
+      prompt.innerHTML = `<span class="kicker">${map[1]}</span><p class="q">${map[2]}</p><p class="muted">${map[3]}</p>`;
+      return;
     }
-    g.textAlign = 'center';
-    for (let k = 0; k <= 4; k++) { const xv = x0 + (x1 - x0) * k / 4; g.fillText(xv.toFixed(o.xDec ?? 0), X(xv), h - B + 18); }
-    g.fillText(o.xLabel, L + pw / 2, h - 2);
-    if (o.target != null) {
-      g.save(); g.setLineDash([6, 5]); g.strokeStyle = css('--warn'); g.lineWidth = 1.5;
-      g.beginPath(); g.moveTo(L, Y(o.target)); g.lineTo(w - R, Y(o.target)); g.stroke(); g.restore();
-    }
-    g.strokeStyle = css('--accent'); g.lineWidth = 2.2; g.lineJoin = 'round';
-    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+    prompt.className = 'prompt';
+    const live = S.connected || S.sim;
+    prompt.innerHTML = S.running
+      ? `<span class="kicker">Working</span><p class="q">${esc(S.step ? stepTitle(S.step - 1) : 'Starting the test')}</p><p class="muted">The machine is on it.</p>`
+      : `<span class="kicker">Ready</span><p class="q">${live ? 'Press Start to begin a test.' : 'Connect the machine, or turn on Simulator.'}</p>`;
   }
+
+  /* ---------- side panel ---------- */
+  function renderCheck() {
+    const b = $('checkBadge'), n = $('checkNote'), c = S.check;
+    if (!c) { b.className = 'badge'; b.lastElementChild.textContent = 'No check yet'; return; }
+    b.className = 'badge ' + c.state;
+    b.lastElementChild.textContent = c.state === 'look' ? `Looking for ${c.label}` : c.state === 'ok' ? `Saw ${c.label}${c.pct != null ? ` (${c.pct}% sure)` : ''}` : `Could not confirm ${c.label}`;
+    n.textContent = c.state === 'bad' ? `Last saw: ${c.saw || 'nothing'}. The machine will ask you to check by eye.` : 'Camera AI on a practice model. Real-device accuracy: pending.';
+  }
+  function renderTempNow() {
+    $('tempNow').innerHTML = S.lastTemp == null ? 'No reading<small>Target 37 °C</small>' : `${S.lastTemp.toFixed(1)} °C<small>Target 37 °C</small>`;
+  }
+  function renderMagnet() {
+    $('magNow').innerHTML = S.magnet == null ? 'Unknown<small>Home is 0 mm, under the chip is 35 mm</small>'
+      : `${S.magnet.toFixed(1)} mm<small>${S.magnet < 1 ? 'Home' : S.magnet >= 34 ? 'Under the chip' : 'Between home and the chip'}</small>`;
+  }
+
+  /* ---------- temperature chart (last 10 minutes) ---------- */
+  const canvas = $('tempChart'), ctx = canvas.getContext('2d');
+  const WINDOW = 10 * 60 * 1000;
   function drawTemp() {
-    const pts = run ? run.temps : [];
+    const now = Date.now();
+    S.temps = S.temps.filter(p => p[0] >= now - WINDOW - 5000);
+    const pts = S.temps;
     $('tempEmpty').hidden = pts.length > 0;
-    plot($('tempChart'), pts, { xLabel: 'Time (s)', target: 37, yInclude: [36, 38], yDec: 1 });
+    const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, r.width * dpr); canvas.height = Math.max(1, r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    if (!pts.length) { canvas.setAttribute('aria-label', 'Chip temperature over the last 10 minutes. No data yet.'); return; }
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue('--accent').trim() || '#B3122A', warn = css.getPropertyValue('--warn').trim() || '#9A6212', muted = css.getPropertyValue('--muted').trim() || '#6A5659', line = css.getPropertyValue('--line').trim() || '#E6DCDE';
+    const vals = pts.map(p => p[1]);
+    const lo = Math.floor(Math.min(30, ...vals) - 1), hi = Math.ceil(Math.max(40, ...vals) + 1);
+    const L = 40, R = 10, T = 10, B = 24, w = r.width - L - R, h = r.height - T - B;
+    const x = t => L + (1 - (now - t) / WINDOW) * w, y = v => T + (1 - (v - lo) / (hi - lo)) * h;
+    ctx.font = '11px Inter, system-ui, sans-serif'; ctx.fillStyle = muted; ctx.strokeStyle = line; ctx.lineWidth = 1;
+    const stepV = (hi - lo) > 20 ? 10 : 5;
+    for (let v = Math.ceil(lo / stepV) * stepV; v <= hi; v += stepV) { ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(L + w, y(v)); ctx.stroke(); ctx.fillText(v + '°', 6, y(v) + 4); }
+    ['10 min ago', '5 min', 'now'].forEach((t, i) => { ctx.textAlign = i === 0 ? 'left' : i === 1 ? 'center' : 'right'; ctx.fillText(t, L + (i / 2) * w, r.height - 6); });
+    ctx.textAlign = 'left';
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = warn; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(L, y(37)); ctx.lineTo(L + w, y(37)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = accent; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => { const px = Math.max(L, x(p[0])); i ? ctx.lineTo(px, y(p[1])) : ctx.moveTo(px, y(p[1])); });
+    ctx.stroke();
     const last = pts[pts.length - 1];
-    $('tempNow').textContent = last ? `${last[1].toFixed(1)} °C` : '—';
-    $('tempChart').setAttribute('aria-label', last ? `Chip temperature over time. Latest ${last[1].toFixed(1)} °C, target 37 °C.` : 'Chip temperature over time. No data yet.');
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(x(last[0]), y(last[1]), 3.5, 0, Math.PI * 2); ctx.fill();
+    canvas.setAttribute('aria-label', `Chip temperature over the last 10 minutes. Latest ${last[1].toFixed(1)} °C, target 37 °C.`);
   }
-  function drawCurve() {
-    const pts = run && run.curve ? run.curve : [];
-    $('curveEmpty').hidden = pts.length > 0;
-    plot($('curveChart'), pts, { xLabel: 'Potential (V)', xDec: 2, yDec: 2 });
-    if (pts.length) {
-      const peak = pts.reduce((a, b) => b[1] > a[1] ? b : a);
-      $('curveNow').textContent = `${pts.length} points`;
-      $('curveChart').setAttribute('aria-label', `Potentiostat curve with ${pts.length} points. Highest current ${peak[1].toFixed(2)} at ${peak[0].toFixed(2)} V.`);
-    } else { $('curveNow').textContent = '—'; $('curveChart').setAttribute('aria-label', 'Potentiostat curve. No data yet.'); }
-  }
-  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { drawTemp(); drawCurve(); }, 120); });
+  addEventListener('resize', drawTemp);
+  setInterval(() => { if (S.temps.length) drawTemp(); }, 5000);
 
-  /* ---------- Web Serial ---------- */
-  const hasSerial = 'serial' in navigator;
-  let port = null, reader = null, closed = null, keepReading = false;
-  if (!hasSerial) { $('noSerial').hidden = false; $('connectBtn').disabled = true; $('baud').disabled = true; }
-  else if (!window.isSecureContext) { $('serialHint').hidden = false; $('serialHint').textContent = 'USB connections need a secure page. Open this site over https, or from localhost.'; $('connectBtn').disabled = true; }
+  /* ---------- run log ---------- */
+  const logEl = $('log');
+  const pad = n => String(n).padStart(2, '0');
+  const clock = d => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const TYPES = ['READY', 'STEP', 'ASK', 'WAIT', 'CHECK', 'TEMP', 'MAGNET', 'DONE', 'ERROR', 'CAMERA'];
+  function addLog(entry) {
+    S.lines.push(entry);
+    if (S.lines.length > 5000) S.lines.shift();
+    const div = document.createElement('div');
+    div.className = entry.type === 'ERROR' ? 'e' : entry.type === 'DONE' ? 's' : entry.type === 'ASK' ? 'w' : '';
+    div.innerHTML = `<span class="t">${clock(new Date(entry.time))}</span> <span class="ty">${esc(entry.type)}</span> ${esc(entry.message)}`;
+    const stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 8;
+    logEl.appendChild(div);
+    while (logEl.childElementCount > 1500) logEl.firstElementChild.remove();
+    if (stick) logEl.scrollTop = logEl.scrollHeight;
+    $('logCount').textContent = `${S.lines.length} line${S.lines.length === 1 ? '' : 's'}`;
+  }
+  $('clearLog').addEventListener('click', () => { S.lines = []; logEl.innerHTML = ''; $('logCount').textContent = '0 lines'; });
 
-  $('connectBtn').onclick = async () => {
-    try {
-      port = await navigator.serial.requestPort();
-      await port.open({ baudRate: +$('baud').value });
-    } catch (err) {
-      if (err && err.name !== 'NotFoundError') { log(`Could not open the port: ${err.message}`, 'e'); setConn('', 'Not connected'); }
-      port = null; return;
-    }
-    source = 'device';
-    run = null; resetView(); setSimBanner(false);
-    setConn('live', 'Device connected');
-    $('connectBtn').hidden = true; $('disconnectBtn').hidden = false; $('demoBtn').disabled = true; $('baud').disabled = true;
-    log('Connected. Waiting for messages…', 's');
-    readLoop();
-  };
-  async function readLoop() {
-    keepReading = true;
-    const decoder = new TextDecoderStream();
-    closed = port.readable.pipeTo(decoder.writable).catch(() => {});
-    reader = decoder.readable.getReader();
-    let buf = '';
-    try {
-      while (keepReading) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += value;
-        let nl;
-        while ((nl = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
-          if (!line) continue;
-          if (line[0] === '{') {
-            try { handle(JSON.parse(line)); } catch { log(`Could not read: ${line.slice(0, 120)}`, 'w'); }
-          } else log(line);
-        }
-        if (buf.length > 100000) buf = '';
-      }
-    } catch (err) { log(`Connection lost: ${err.message}`, 'e'); }
-    finally { try { reader.releaseLock(); } catch { /* already released */ } }
-    await disconnect(true);
+  const toTxt = lines => lines.map(l => `${new Date(l.time).toISOString()}  ${l.raw}`).join('\n') + '\n';
+  const csvCell = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const toCsv = lines => 'time,type,message,temperature\n' + lines.map(l => [new Date(l.time).toISOString(), l.type, l.message, l.temp == null ? '' : l.temp.toFixed(1)].map(csvCell).join(',')).join('\n') + '\n';
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  async function disconnect(fromLoop) {
-    if (!port) return;
-    keepReading = false;
-    if (!fromLoop && reader) { try { await reader.cancel(); } catch { /* ignore */ } return; } // the loop finishes the job
-    try { await closed; } catch { /* ignore */ }
-    try { await port.close(); } catch { /* ignore */ }
-    port = null; reader = null; source = null;
-    if (run && run.rows.length && !run.result) { run.incomplete = true; saveRun(); log('Disconnected before the run finished. Saved as incomplete.', 'w'); }
-    else log('Disconnected.');
-    setConn('', 'Not connected');
-    $('connectBtn').hidden = false; $('disconnectBtn').hidden = true; $('demoBtn').disabled = false; $('baud').disabled = false;
-  }
-  $('disconnectBtn').onclick = () => disconnect(false);
-  if (hasSerial) navigator.serial.addEventListener('disconnect', e => { if (port && e.target === port) disconnect(false); });
+  const stamp = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`; };
+  $('dlTxt').addEventListener('click', () => download(`run_${stamp(S.runStart || Date.now())}.txt`, toTxt(S.lines), 'text/plain'));
+  $('dlCsv').addEventListener('click', () => download(`run_${stamp(S.runStart || Date.now())}.csv`, toCsv(S.lines), 'text/csv'));
 
-  /* ---------- simulated run ---------- */
-  function simScript() {
-    const out = [], R = (a, b) => a + Math.random() * (b - a);
-    const plan = [['prime', 0, 22], ['load', 22, 44], ['capture', 44, 160], ['pellet', 160, 186], ['wash_1', 186, 214], ['wash_2', 214, 242], ['wash_3', 242, 270],
-      ['label', 270, 330], ['wash_4', 330, 358], ['substrate', 358, 392], ['measure', 392, 412]];
-    const temp = t => 37 - 10.5 * Math.exp(-t / 26) + R(-0.06, 0.06) + (t > 30 && t < 70 ? 0.25 * Math.sin((t - 30) / 6) * Math.exp(-(t - 30) / 20) : 0);
-    let loadRetry = false;
-    for (const [step, a, b] of plan) {
-      for (let t = a; t < b; t += 2) {
-        const msg = { t: +t.toFixed(1), step, temp: +temp(t).toFixed(2) };
-        let bubble = R(0.01, 0.05), beads = 'spread', fluid = 'filled', conf = R(0.88, 0.96);
-        if (step === 'prime') fluid = t < 12 ? 'empty' : 'filled';
-        if (step === 'load' && t >= 28 && t < 34) { bubble = R(0.78, 0.9); conf = R(0.8, 0.88); }
-        if (step === 'pellet') beads = t < 176 ? 'spread' : 'pelleted';
-        if (/^wash/.test(step) || step === 'substrate' || step === 'measure') beads = 'pelleted';
-        if (step === 'label') beads = t < 280 ? 'pelleted' : 'spread';
-        if (step === 'wash_4') beads = t < 340 ? 'spread' : 'pelleted';
-        msg.cam = { bubble: +bubble.toFixed(2), beads, fluid, conf: +conf.toFixed(2) };
-        if (step === 'load' && t === 28) msg.event = 'Bubble seen in the chamber, holding the step';
-        if (step === 'load' && t === 34 && !loadRetry) { loadRetry = true; msg.retry = 1; msg.event = 'Bubble cleared, retrying load (try 2)'; }
-        if (step === 'capture' && t === 44) msg.event = 'Chip at 37 °C, capture timer started';
-        if (step === 'pellet' && t === 160) msg.event = 'Magnet sled moving under the chip';
-        if (step === 'pellet' && t === 176) msg.event = 'Camera confirms pellet';
-        if (step === 'measure' && t === 392) msg.event = 'Potentiostat sweep started';
-        out.push(msg);
-      }
-    }
-    const curve = [];
-    for (let E = -0.2; E <= 0.401; E += 0.01) curve.push([+E.toFixed(2), +(0.1 + 0.05 * E + 0.32 * Math.exp(-(((E - 0.12) / 0.06) ** 2)) + R(-0.006, 0.006)).toFixed(3)]);
-    out.push({ t: 412.0, step: 'measure', curve, event: 'Signal model: clean curve, no fouling seen' });
-    out.push({ t: 420.0, step: 'done', temp: 37.02, result: { value: +R(0.3, 0.36).toFixed(2), unit: 'a.u.', quality: 'ok', conf: 0.88 } });
-    return out;
-  }
-  let simTimer = null;
-  $('demoBtn').onclick = () => {
-    stopSim(true);
-    source = 'simulated'; newRun('simulated');
-    setConn('sim', 'Simulated run');
-    $('demoBtn').hidden = true; $('stopBtn').hidden = false; $('connectBtn').disabled = true;
-    log('Simulated run started. No device is connected and none of this is real data.', 'w');
-    const script = simScript();
-    let i = 0;
-    const next = () => {
-      if (i >= script.length) { stopSim(); return; }
-      handle(script[i]);
-      const gap = i + 1 < script.length ? (script[i + 1].t - script[i].t) : 0;
-      i++;
-      simTimer = setTimeout(next, Math.max(30, gap * 90)); // about 11x faster than real time
-    };
-    next();
-  };
-  function stopSim(silent) {
-    if (simTimer) { clearTimeout(simTimer); simTimer = null; if (!silent && run && !run.result) log('Simulated run stopped.', 'w'); }
-    if (source === 'simulated') source = null;
-    $('demoBtn').hidden = false; $('stopBtn').hidden = true; $('connectBtn').disabled = !hasSerial || !window.isSecureContext;
-    if (!port) setConn(run && run.source === 'simulated' ? 'sim' : '', run && run.source === 'simulated' ? 'Showing simulated data' : 'Not connected');
-  }
-  $('stopBtn').onclick = () => stopSim(false);
-
-  /* ---------- past runs ---------- */
-  const loadRuns = () => { try { return JSON.parse(localStorage.getItem(RUNS_KEY)) || []; } catch { return []; } };
-  function storeRuns(list) {
-    while (list.length) {
-      try { localStorage.setItem(RUNS_KEY, JSON.stringify(list)); return; }
-      catch { list.pop(); } // storage full: drop the oldest
-    }
-  }
-  function saveRun() {
-    if (!run || !run.rows.length) return;
-    const list = loadRuns().filter(r => r.id !== run.id);
-    list.unshift({ id: run.id, source: run.source, started: run.started, incomplete: !!run.incomplete, result: run.result, rows: run.rows });
-    storeRuns(list.slice(0, MAX_RUNS));
+  /* ---------- past runs (this browser only) ---------- */
+  const RUNS_KEY = 'naf:runs2', MAX_RUNS = 10;
+  function saveRun(result) {
+    if (!S.runStart) return;
+    const lines = S.lines.filter(l => l.time >= S.runStart).slice(-3000);
+    const runs = store.get(RUNS_KEY, []);
+    runs.unshift({ id: S.runStart.toString(36), started: S.runStart, source: S.runSource, result, steps: S.step, lines });
+    store.set(RUNS_KEY, runs.slice(0, MAX_RUNS));
     renderRuns();
   }
   function renderRuns() {
-    const list = loadRuns(), ul = $('runs');
-    if (!list.length) { ul.innerHTML = '<li><small>No saved runs yet. Finished runs are saved here automatically.</small></li>'; return; }
-    ul.innerHTML = list.map(r => {
-      const d = new Date(r.started);
-      const q = r.result ? String(r.result.quality || 'unknown') : (r.incomplete ? 'incomplete' : 'no result');
-      return `<li><span><b>${d.toLocaleDateString()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${r.source === 'simulated' ? '<span class="tagsim">Simulated</span>' : ''}</b><small>${r.rows.length} messages · ${esc(q)}</small></span>
-        <span class="acts"><button class="mini ghost" type="button" data-view="${r.id}">View</button><button class="mini" type="button" data-csv="${r.id}">Download CSV</button><button class="mini ghost" type="button" data-del="${r.id}" aria-label="Delete this run">×</button></span></li>`;
-    }).join('');
+    const runs = store.get(RUNS_KEY, []);
+    const ul = $('runs');
+    if (!runs.length) { ul.innerHTML = '<li class="empty">Finished and stopped runs show up here.</li>'; return; }
+    ul.innerHTML = runs.map((r, i) => `<li><span><b>${esc(new Date(r.started).toLocaleString())}</b> · ${r.source === 'simulated' ? 'Simulated' : 'Machine'} · ${esc(r.result)} at step ${r.steps} of ${TOTAL}</span>
+      <span><button class="mini" type="button" data-run="${i}" data-fmt="txt">.txt</button> <button class="mini" type="button" data-run="${i}" data-fmt="csv">.csv</button></span></li>`).join('');
   }
   $('runs').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const list = loadRuns();
-    const r = list.find(x => x.id === (b.dataset.view || b.dataset.csv || b.dataset.del));
-    if (!r) return;
-    if (b.dataset.csv) downloadCSV(r);
-    else if (b.dataset.del) { if (confirm('Delete this saved run from this computer?')) { storeRuns(list.filter(x => x.id !== r.id)); renderRuns(); } }
-    else if (b.dataset.view) {
-      if (simTimer || port) { log('Stop the live run before viewing a saved one.', 'w'); return; }
-      run = { ...r, temps: [], curve: null, step: null, maxStep: -1, retries: {}, result: null };
-      resetView(); setSimBanner(r.source === 'simulated');
-      setConn(r.source === 'simulated' ? 'sim' : '', r.source === 'simulated' ? 'Showing simulated data' : 'Showing a saved run');
-      log(`Viewing saved run from ${new Date(r.started).toLocaleString()}`, 's');
-      r.rows.forEach(m => handle(m, { replay: true }));
-    }
+    const b = e.target.closest('button[data-run]'); if (!b) return;
+    const r = store.get(RUNS_KEY, [])[+b.dataset.run]; if (!r) return;
+    b.dataset.fmt === 'csv' ? download(`run_${stamp(r.started)}.csv`, toCsv(r.lines), 'text/csv') : download(`run_${stamp(r.started)}.txt`, toTxt(r.lines), 'text/plain');
   });
-  function downloadCSV(r) {
-    const cols = ['source', 't', 'step', 'temp_c', 'bubble', 'beads', 'fluid', 'cam_conf', 'retry', 'event', 'potential_v', 'current', 'result_value', 'result_unit', 'result_quality', 'result_conf'];
-    const q = v => v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-    const lines = [cols.join(',')];
-    r.rows.forEach(m => {
-      const c = m.cam || {}, res = m.result || {};
-      const base = { source: r.source, t: m.t, step: m.step, temp_c: m.temp, bubble: c.bubble, beads: c.beads, fluid: c.fluid, cam_conf: c.conf, retry: m.retry, event: m.event,
-        result_value: res.value, result_unit: res.unit, result_quality: res.quality, result_conf: res.conf };
-      lines.push(cols.map(k => q(base[k])).join(','));
-      if (Array.isArray(m.curve)) m.curve.forEach(p => lines.push(cols.map(k => q(k === 'potential_v' ? p[0] : k === 'current' ? p[1] : k === 'source' || k === 't' || k === 'step' ? base[k] : '')).join(',')));
-    });
-    const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `run-${r.started.slice(0, 19).replace(/[:T]/g, '-')}${r.source === 'simulated' ? '-SIMULATED' : ''}.csv`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+
+  /* ---------- error banner ---------- */
+  function showError(msg) { $('errText').textContent = msg; $('errBanner').hidden = false; }
+  $('errClose').addEventListener('click', () => { $('errBanner').hidden = true; });
+
+  /* ---------- reading lines from the machine ---------- */
+  function handleLine(raw) {
+    const line = String(raw).replace(/\r/g, '').trim();
+    if (!line) return;
+    const first = line.split(/\s+/)[0].toUpperCase();
+    const type = TYPES.includes(first) ? first : 'RAW';
+    const rest = type === 'RAW' ? line : line.slice(first.length).trim();
+    let temp = null;
+    // any of these mean the last question was answered
+    if (['STEP', 'WAIT', 'CHECK', 'MAGNET', 'DONE', 'READY'].includes(type)) S.ask = null;
+    if (['CHECK', 'ASK', 'DONE', 'READY'].includes(type)) S.wait = null;
+
+    switch (type) {
+      case 'READY':
+        S.running = false; S.ask = null; S.wait = null; S.demo = /DEMO|SIMULATED/i.test(rest);
+        break;
+      case 'STEP': {
+        if (/^starting/i.test(rest)) { newRun(); S.running = true; S.done = null; S.step = 0; S.ask = null; S.wait = null; S.check = null; break; }
+        const m = rest.match(/^(\d+)\s+of\s+(\d+)\s*(?::\s*(.*)|\((.*)\))?/i);
+        if (m) {
+          if (m[3] != null) { S.step = +m[1]; S.running = true; S.done = null; S.ask = null; S.wait = null; }
+          else if (m[4] && /running/i.test(m[4])) { S.step = +m[1]; S.running = true; }
+          else if (m[4] && /idle/i.test(m[4])) { S.running = false; }
+        }
+        break;
+      }
+      case 'ASK':
+        S.ask = rest.replace(/\s*\(press the button or type y\)\s*$/i, '').trim() || 'Confirm to continue';
+        S.wait = null;
+        announce('The machine needs you: ' + S.ask);
+        break;
+      case 'WAIT': {
+        let secs = null, m;
+        if ((m = rest.match(/([\d.]+)\s*s\s+left/i))) secs = +m[1];
+        else if ((m = rest.match(/([\d.]+)\s*min\s+left/i))) secs = +m[1] * 60;
+        else if ((m = rest.match(/:\s*([\d.]+)\s*min/i))) secs = S.demo ? +m[1] : +m[1] * 60;
+        else if ((m = rest.match(/\(([\d.]+)\s*s\)/i))) secs = S.demo ? +m[1] / 60 : +m[1];
+        const label = /left$/i.test(rest) ? (S.wait && S.wait.label) || 'Time left in this step' : rest;
+        if (secs != null && isFinite(secs)) { S.wait = { end: Date.now() + secs * 1000, label }; S.ask = null; }
+        break;
+      }
+      case 'CHECK': {
+        let m;
+        if ((m = rest.match(/^ok\s+(\S+)(?:\s*\((\d+)%)?/i))) S.check = { state: 'ok', label: m[1], pct: m[2] != null ? +m[2] : null };
+        else if ((m = rest.match(/could not confirm\s+(\S+)(?:\s*\(last saw:\s*([^)]*)\))?/i))) S.check = { state: 'bad', label: m[1], saw: m[2] };
+        else if ((m = rest.match(/looking for\s+(\S+)/i))) S.check = { state: 'look', label: m[1] };
+        renderCheck();
+        break;
+      }
+      case 'TEMP': {
+        const v = parseFloat(rest);
+        if (isFinite(v)) { temp = v; S.lastTemp = v; S.temps.push([Date.now(), v]); renderTempNow(); drawTemp(); }
+        break;
+      }
+      case 'MAGNET': {
+        const v = parseFloat(rest);
+        if (isFinite(v)) { S.magnet = v; renderMagnet(); }
+        break;
+      }
+      case 'DONE':
+        S.running = false; S.ask = null; S.wait = null;
+        S.done = /stop/i.test(rest) ? 'stopped' : 'finished';
+        announce(S.done === 'finished' ? 'Test finished.' : 'Test stopped.');
+        saveRun(S.done === 'finished' ? 'Finished' : 'Stopped');
+        break;
+      case 'ERROR':
+        showError(rest || 'The machine reported an error.');
+        announce('Error: ' + rest);
+        break;
+    }
+    addLog({ time: Date.now(), type, message: rest, raw: line, temp: temp ?? S.lastTemp });
+    renderProgress(); renderPrompt();
   }
 
-  renderRuns();
-  resetView();
+  function newRun() {
+    S.runStart = Date.now();
+    S.runSource = S.connected ? 'machine' : 'simulated';
+    $('errBanner').hidden = true;
+  }
+
+  /* ---------- sending commands ---------- */
+  async function send(cmd) {
+    addLog({ time: Date.now(), type: 'SENT', message: cmd, raw: '> ' + cmd, temp: S.lastTemp });
+    if (cmd === 'y' && S.ask) { S.ask = null; renderProgress(); renderPrompt(); }
+    if (S.connected) {
+      try { await serialWrite(cmd + '\n'); }
+      catch (e) { showError('Could not send to the machine: ' + e.message); }
+    } else if (S.sim) sim.command(cmd);
+  }
+  $('startBtn').addEventListener('click', () => send('start'));
+  $('doneBtn').addEventListener('click', () => send('y'));
+  $('stopBtn').addEventListener('click', () => send('stop'));
+  $('homeBtn').addEventListener('click', () => send('home'));
+  $('underBtn').addEventListener('click', () => send('under'));
+  $('statusBtn').addEventListener('click', () => send('status'));
+
+  /* ---------- Web Serial ---------- */
+  const hasSerial = 'serial' in navigator;
+  let port = null, reader = null, keepReading = false;
+  if (!hasSerial) { $('noSerial').hidden = false; $('connectBtn').disabled = true; }
+
+  async function serialWrite(text) {
+    const w = port.writable.getWriter();
+    try { await w.write(new TextEncoder().encode(text)); } finally { w.releaseLock(); }
+  }
+
+  async function connect() {
+    try {
+      port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+    } catch (e) {
+      if (e && e.name !== 'NotFoundError') showError('Could not open the machine: ' + e.message + ' Close the Arduino Serial Monitor if it is open, then try again.');
+      port = null; return;
+    }
+    setSim(false);
+    S.connected = true; S.done = null; S.ask = null; S.wait = null; S.running = false;
+    setConn();
+    readLoop();
+    send('status');
+  }
+
+  async function readLoop() {
+    keepReading = true;
+    const dec = new TextDecoder();
+    let buf = '';
+    while (port && port.readable && keepReading) {
+      reader = port.readable.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n')) >= 0) { handleLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
+          if (buf.length > 4096) buf = '';
+        }
+      } catch (e) {
+        if (keepReading) showError('Lost the connection to the machine. Check the USB cable, then connect again.');
+        break;
+      } finally { try { reader.releaseLock(); } catch { /* already released */ } }
+    }
+    if (S.connected) disconnect(true);
+  }
+
+  async function disconnect(lost) {
+    if (!S.connected && !port) return;
+    keepReading = false;
+    try { if (reader) await reader.cancel(); } catch { /* ignore */ }
+    try { if (port) await port.close(); } catch { /* ignore */ }
+    port = null; reader = null;
+    S.connected = false; S.running = false; S.ask = null; S.wait = null;
+    setConn();
+    if (lost) showError('The machine was disconnected.');
+    setSim(true);
+  }
+
+  $('connectBtn').addEventListener('click', connect);
+  $('disconnectBtn').addEventListener('click', () => disconnect(false));
+  if (hasSerial) navigator.serial.addEventListener('disconnect', e => { if (port && e.target === port) disconnect(true); });
+
+  function setConn() {
+    const c = $('conn');
+    c.className = 'conn' + (S.connected ? ' live' : S.sim ? ' sim' : '');
+    c.lastElementChild.textContent = S.connected ? 'Machine connected' : S.sim ? 'Simulated' : 'Not connected';
+    $('connectBtn').hidden = S.connected;
+    $('disconnectBtn').hidden = !S.connected;
+    $('simToggle').disabled = S.connected;
+    $('simBanner').hidden = !(S.sim && !S.connected);
+    renderControls();
+  }
+
+  /* ---------- simulator: plays the same lines as machine.ino in demo mode ---------- */
+  const sim = (() => {
+    let token = 0, confirmed = false, stopReq = false, running = false, magnet = 0, temp = 23.4, heater = false, tempTimer = null;
+    const emit = l => { if (S.sim && !S.connected) handleLine(l); };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const alive = t => t === token && !stopReq;
+
+    async function moveTo(mm, t) {
+      if (Math.abs(mm - magnet) < .1) return;
+      await sleep(600); if (t !== token) return;
+      magnet = mm; emit(`MAGNET ${magnet.toFixed(1)} mm`);
+    }
+    async function ask(q, t) {
+      emit(`ASK ${q}  (press the button or type y)`);
+      confirmed = false;
+      const auto = Date.now() + 5000;
+      while (alive(t) && !confirmed && Date.now() < auto) await sleep(100);
+      return alive(t);
+    }
+    async function check(label, t, sawInstead) {
+      emit(`CHECK camera looking for ${label}`);
+      await sleep(1200); if (!alive(t)) return;
+      if (sawInstead) { emit(`CHECK camera could not confirm ${label} (last saw: ${sawInstead})`); return ask(`Camera unsure. Check by eye: ${label}?`, t); }
+      emit(`CHECK ok ${label} (${85 + Math.floor(Math.random() * 13)}% sure)`);
+    }
+    async function waitSecs(s, t) {
+      const end = Date.now() + s * 1000;
+      let lastMsg = 0;
+      while (alive(t) && Date.now() < end) {
+        if (Date.now() - lastMsg > 3000) { lastMsg = Date.now(); emit(`WAIT ${Math.round((end - Date.now()) / 1000)} s left`); }
+        await sleep(100);
+      }
+    }
+    async function run(t) {
+      running = true; stopReq = false;
+      emit('STEP starting test');
+      for (let i = 0; i < RECIPE.length && alive(t); i++) {
+        const [type, name, min] = RECIPE[i];
+        emit(`STEP ${i + 1} of ${RECIPE.length}: ${name}`);
+        if (type === 'ADD') {
+          await moveTo(0, t);
+          if (!(await ask(`Add ${name} to the well, then confirm`, t))) break;
+          await check('well_filled', t, i === 6 ? 'bubble' : null);
+          if (i === 6 && alive(t)) await ask('Camera sees a bubble. Tap it out, then confirm', t);
+        } else if (type === 'INCUBATE') {
+          heater = true;
+          emit(`WAIT ${name}: ${min} min at 37 C with mixing`);
+          await waitSecs(Math.min(min, 12), t);
+        } else if (type === 'PELLET') {
+          await moveTo(35, t);
+          emit('WAIT pulling beads down (60 s)');
+          await sleep(1000);
+          if (alive(t)) await check('beads_pelleted', t);
+          if (alive(t)) await ask('Keep the magnet there. Pipette the liquid off, then confirm', t);
+        } else {
+          await moveTo(35, t);
+          await waitSecs(5, t);
+          if (alive(t)) emit('ASK MEASURE now: run the potentiostat from the laptop, then confirm');
+          await sleep(400);
+          if (alive(t)) await ask('Measurement finished?', t);
+        }
+      }
+      if (t !== token) return;
+      heater = false; magnet = 0;
+      emit(stopReq ? 'DONE stopped by user' : 'DONE test finished');
+      emit('MAGNET 0.0 mm');
+      running = false;
+    }
+    function startTemps() {
+      clearInterval(tempTimer);
+      let n = 0;
+      tempTimer = setInterval(() => {
+        const target = heater ? 37 : 23.5;
+        temp += (target - temp) * (heater ? 0.08 : 0.03) + (Math.random() - .5) * 0.12;
+        if (++n % 2 === 0 && (running || heater)) emit(`TEMP ${temp.toFixed(1)}`);
+      }, 1000);
+    }
+    return {
+      command(c) {
+        c = c.trim().toLowerCase();
+        if (c === 'start' && !running) { token++; run(token); }
+        else if (c === 'y') confirmed = true;
+        else if (c === 'stop') { if (running) { stopReq = true; heater = false; } }
+        else if ((c === 'home' || c === 'under') && running) emit("ERROR can't move the magnet by hand during a test");
+        else if (c === 'home') { const t = token; moveTo(0, t); }
+        else if (c === 'under') { const t = token; moveTo(35, t); }
+        else if (c === 'status') {
+          emit(`TEMP ${temp.toFixed(1)}`);
+          emit(`STEP ${Math.max(1, S.step)} of ${RECIPE.length} (${running ? 'running' : 'idle'})`);
+          emit(`MAGNET ${magnet.toFixed(1)} mm`);
+          emit('CAMERA connected');
+        }
+      },
+      enable() { startTemps(); emit('READY (SIMULATED: short waits, no hardware). Press Start.'); },
+      disable() { token++; running = false; stopReq = false; heater = false; clearInterval(tempTimer); },
+    };
+  })();
+
+  function setSim(on) {
+    const was = S.sim;
+    S.sim = on; $('simToggle').checked = on;
+    if (on && !was) { resetLive(); sim.enable(); }
+    if (!on && was) { sim.disable(); resetLive(); }
+    setConn(); renderProgress(); renderPrompt();
+  }
+  function resetLive() {
+    S.running = false; S.ask = null; S.wait = null; S.done = null; S.step = 0; S.check = null;
+    S.temps = []; S.lastTemp = null; S.magnet = null;
+    renderCheck(); renderTempNow(); renderMagnet(); drawTemp();
+  }
+  $('simToggle').addEventListener('change', e => setSim(e.target.checked));
+
+  /* ---------- camera panel ---------- */
+  const IP_KEY = 'naf:camip', DEFAULT_IP = '192.168.86.179';
+  const validIp = v => /^[A-Za-z0-9.\-]+(:\d{1,5})?$/.test(v);
+  let camIp = (() => { const v = store.get(IP_KEY, DEFAULT_IP); return typeof v === 'string' && validIp(v) ? v : DEFAULT_IP; })();
+  const secure = location.protocol === 'https:';
+  $('camIp').value = camIp;
+
+  const camOpen = $('camOpen');
+  function setCamLinks() { camOpen.href = `http://${camIp}/`; }
+  setCamLinks();
+  $('camForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('camIp').value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!validIp(v)) { $('camHelp').textContent = 'That does not look like an IP address. Use something like 192.168.86.179.'; return; }
+    camIp = v; $('camIp').value = v; store.set(IP_KEY, v); setCamLinks();
+    $('camHelp').textContent = secure ? httpsHelp : 'Saved.';
+    if (!secure) restartCam();
+  });
+
+  const httpsHelp = 'The camera serves a plain http page on your Wi-Fi. Browsers block a secure (https) site like this one from showing it, so it opens in its own tab. To see it inside this panel, open the dashboard from your own computer (http://localhost).';
+  let frameTimer = null, aiTimer = null, camGen = 0;
+  function restartCam() {
+    camGen++;
+    const gen = camGen;
+    clearTimeout(frameTimer); clearTimeout(aiTimer);
+    const img = $('camImg'), msg = $('camMsg');
+    img.hidden = true; msg.hidden = false; msg.textContent = `Connecting to the camera at ${camIp}…`;
+    const nextFrame = () => { if (gen === camGen) img.src = `http://${camIp}/capture?t=${Date.now()}`; };
+    img.onload = () => { if (gen !== camGen) return; img.hidden = false; msg.hidden = true; frameTimer = setTimeout(nextFrame, 300); };
+    img.onerror = () => { if (gen !== camGen) return; img.hidden = true; msg.hidden = false; msg.textContent = `Can’t reach the camera at ${camIp}. Check that it is on and on the same Wi-Fi. Trying again…`; frameTimer = setTimeout(nextFrame, 3000); };
+    nextFrame();
+    const pollAi = async () => {
+      if (gen !== camGen) return;
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 1500);
+        const r = await fetch(`http://${camIp}/ai`, { cache: 'no-store', signal: ctl.signal });
+        clearTimeout(to);
+        renderAi(await r.json());
+        aiTimer = setTimeout(pollAi, 500);
+      } catch { if (gen === camGen) { $('aiBars').innerHTML = '<p class="fine" style="margin:0">No AI reading yet.</p>'; aiTimer = setTimeout(pollAi, 3000); } }
+    };
+    pollAi();
+  }
+  function renderAi(d) {
+    if (!d || !Array.isArray(d.labels) || !Array.isArray(d.probs)) return;
+    const top = d.label;
+    $('aiBars').innerHTML = `<p class="fine" style="margin:0 0 4px">AI says <b>${esc(top)}</b>${isFinite(d.conf) ? `, ${Math.round(d.conf * 100)}% sure` : ''}${isFinite(d.ms) ? ` · ${Math.round(d.ms)} ms` : ''}</p>` +
+      d.labels.map((l, i) => { const p = Math.max(0, Math.min(1, +d.probs[i] || 0)); return `<div class="${l === top ? 'top' : ''}"><code>${esc(l)}</code><span class="b"><i style="width:${(p * 100).toFixed(0)}%"></i></span><span>${Math.round(p * 100)}%</span></div>`; }).join('');
+  }
+
+  if (secure) {
+    $('camHelp').textContent = httpsHelp;
+  } else {
+    camOpen.hidden = false;
+    $('camLive').hidden = false;
+    $('camHelp').textContent = 'Live view from the camera board, refreshed about 3 times a second. If it can’t join Wi-Fi, the camera makes its own network called ChipCamera at 192.168.4.1.';
+    restartCam();
+  }
+
+  /* ---------- start ---------- */
+  renderRuns(); renderCheck(); renderTempNow(); renderMagnet(); drawTemp();
+  S.sim = false; setSim(true);
 })();
