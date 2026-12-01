@@ -7,8 +7,8 @@
     { href: 'hardware.html', label: 'Hardware' },
     { href: 'firmware.html', label: 'Firmware' },
   ];
-  // GitHub links are hidden while this is empty. Set it to the repository URL to show them again.
-  const REPO = '';
+  // GitHub links are hidden while this is empty.
+  const REPO = 'https://github.com/sujaygodala3-hub/naf-platform';
   const NAME = 'A Microfluidic Electrochemical Platform for Non-Invasive Early Breast Cancer Detection via Nipple Aspirate Fluid Biomarker Profiling';
   const STATUS = 'Research prototype. Not a diagnostic device.';
 
