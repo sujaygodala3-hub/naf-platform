@@ -1073,3 +1073,8 @@ dialog.zoom p{color:#fff;font-size:14px;margin:10px 0 0;max-width:900px}
   .loopflow li:nth-child(n)::after{content:"↓";left:50%;right:auto;top:auto;bottom:-30px;transform:translateX(-50%)}
   .loopflow li:last-child::after{content:"↻ back to 01";font-size:14px;bottom:-26px}
 }
+
+/* three founders */
+.people.three{grid-template-columns:repeat(3,minmax(0,340px))}
+@media (max-width:980px){.people.three{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:620px){.people.three{grid-template-columns:1fr 1fr}}

@@ -59,7 +59,7 @@
     <footer>
       <div class="wrap">
         <div class="foot-top">${footLogo}<nav aria-label="Footer"><a href="index.html">Home</a>${links}<a href="${CONTACT}">Contact</a>${REPO ? `<a href="${REPO}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</nav></div>
-        <div class="foot-bot"><span>© 2026 Sujay Godala and Varun Balam${REPO ? ` · <a href="${REPO}" target="_blank" rel="noopener">Open source on GitHub</a>` : ''}</span><span>${STATUS} No patient samples.</span></div>
+        <div class="foot-bot"><span>© 2026 Sujay Godala, Varun Balam and Advay Pradeep${REPO ? ` · <a href="${REPO}" target="_blank" rel="noopener">Open source on GitHub</a>` : ''}</span><span>${STATUS} No patient samples.</span></div>
       </div>
     </footer>`;
 

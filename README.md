@@ -4,7 +4,7 @@ A 3D printed benchtop machine that automates the slow, repetitive parts of a mag
 
 > Research prototype. Not a diagnostic device. No patient samples.
 
-Team: Sujay Godala and Varun Balam.
+Team: Sujay Godala, Varun Balam and Advay Pradeep.
 
 ## The physical AI loop
 
